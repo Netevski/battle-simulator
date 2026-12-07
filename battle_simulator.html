@@ -913,9 +913,10 @@ const ABILITIES = {
   blink:       {name:"Мигание", desc:"прыжок на соседние свободные клетки сквозь препятствия"},
   zone:        {name:"Зона", desc:"меняет клетку поля на несколько ходов: огонь, грязь или благословение"},
   leech:       {name:"Вампиризм", desc:"атака: лечит атакующего на часть нанесённого урона"},
+  pull:        {name:"Притяжение", desc:"атака: при попадании тянет цель на 1 клетку к вам (только на дистанции до 3)"},
 };
 const AB_KINDS = Object.keys(ABILITIES);
-const ATTACK_KINDS = ["power_attack","charge","venom","stun","attack","leech"];
+const ATTACK_KINDS = ["power_attack","charge","venom","stun","attack","leech","pull"];
 const TARGET_KINDS = ["heal","cleanse","guard"];
 const STATUS_NAMES = {poison:"отравление", stun:"оглушение", weakened:"ослаблен",
                       evade:"уклонение", guarded:"под прикрытием"};
@@ -926,14 +927,14 @@ const STATUS_DESCRIPTIONS = {
   evade:"−30% к шансу попадания по носителю до его следующего хода.",
   guarded:"Минус столько процентов к шансу попадания по носителю (обычно 20), до его следующего хода.",
 };
-const KIND_TAGS = {power_attack:"Атака", charge:"Атака", venom:"Атака", stun:"Атака", attack:"Атака", leech:"Атака",
+const KIND_TAGS = {power_attack:"Атака", charge:"Атака", venom:"Атака", stun:"Атака", attack:"Атака", leech:"Атака", pull:"Атака",
                    aoe:"Площадная", heal:"Поддержка", cleanse:"Поддержка", guard:"Поддержка",
                    dash:"Действие", evade:"Действие", self_buff:"Усиление", blink:"Мобильность", zone:"Зона", aura:"Пассив"};
 const RESOURCE_ICONS = {"Мана":"🔮","Энергия":"⚡","Стойкость":"🛡","Выносливость":"🏃","Токсин":"☣","Дух":"🌀","Фокус":"🎯","Ресурс":"✦"};
 const RESOURCE_BY_NAME = {"Рыцарь":"Стойкость","Маг":"Мана","Лучник":"Выносливость","Плут":"Токсин","Ронин":"Дух","Киборг-танк":"Энергия","Снайпер":"Фокус","Хакер":"Энергия","Жрец":"Мана","Медик":"Энергия","Паладин":"Стойкость","Чернокнижник":"Мана","Следопыт":"Выносливость","Берсерк":"Стойкость","Дроновод":"Энергия","Крио-техник":"Энергия"};
-const DEFAULT_COSTS = {power_attack:20, charge:20, venom:15, stun:25, attack:20, aoe:40, heal:30, cleanse:15, guard:15, dash:15, evade:10, self_buff:20, blink:25, zone:20, leech:20, aura:0};
+const DEFAULT_COSTS = {power_attack:20, charge:20, venom:15, stun:25, attack:20, aoe:40, heal:30, cleanse:15, guard:15, dash:15, evade:10, self_buff:20, blink:25, zone:20, leech:20, pull:30, aura:0};
 const RESOURCE_MAX_DEFAULT = 100, RESOURCE_REGEN = 30;
-const DEFAULT_CDS = {power_attack:2, charge:2, venom:2, stun:3, attack:2, aoe:3, heal:2, cleanse:2, guard:2, dash:3, evade:2, self_buff:2, blink:2, zone:2, leech:2, aura:0};
+const DEFAULT_CDS = {power_attack:2, charge:2, venom:2, stun:3, attack:2, aoe:3, heal:2, cleanse:2, guard:2, dash:3, evade:2, self_buff:2, blink:2, zone:2, leech:2, pull:3, aura:0};
 const TIER_MULT = {1:{hp:1.0, dmg:1.0, res:100, regen:30, actions:1}, 2:{hp:1.7, dmg:1.45, res:140, regen:45, actions:2}, 3:{hp:2.8, dmg:2.1, res:230, regen:70, actions:3}};
 function cdLeft(u, ab){
   if (!u || !u.cooldowns || !ab) return 0;
@@ -1070,6 +1071,11 @@ const PRESETS = [
   abilities:[{kind:"attack",name:"Крио-осколок",accMod:0,mult:1.1,rider:{status:"chill",label:"Озноб",rounds:2,accMod:15}}],
   tier2Abilities:[{kind:"stun",name:"Заморозка"},{kind:"dash",name:"Скользящий шаг"}],
   tier3Abilities:[{kind:"aoe",name:"Ледяной взрыв",radius:1,mult:0.9},{kind:"zone",name:"Ледяное поле",zoneKind:"mud",value:3,rounds:2,range:4}]},
+ {group:"Киберпанк",name:"Стропальщик",symbol:"🪝",hpBase:14,scores:{STR:10,DEX:13,CON:14,INT:10,WIS:11,CHA:9},accuracy:63,dodge:2,crit:9,init:1,dmgMin:5,dmgMax:10,armor:3,move:4,range:3,minRange:0,critMult:1.5,resourceName:"Энергия",
+  lore:"Портовый рабочий с магнитным гарпуном-лебёдкой: отталкивает врагов от себя и стягивает их с позиций, чтобы по ним работали остальные.",
+  abilities:[{kind:"power_attack",name:"Удар лебёдкой",accMod:-15,mult:1.3,knockback:1}],
+  tier2Abilities:[{kind:"zone",name:"Сеть-растяжка",zoneKind:"mud",value:3,rounds:2,range:4},{kind:"evade",name:"Упор в грунт"}],
+  tier3Abilities:[{kind:"pull",name:"Гарпун-тяга",accMod:-15,mult:0.8,pull:1}]},
 ];
 
 /* Расширенные киты готовых бойцов: по дополнительной способности на уровень.
@@ -1154,6 +1160,9 @@ const EXTRA_ABILITIES = {
     t1:[{kind:"evade",name:"Скользкое укрытие"}],
     t2:[{kind:"heal",name:"Терморемонт",value:12}],
     t3:[{kind:"guard",name:"Ледяной щит",value:20}]
+  },
+  "Стропальщик": {
+    t2:[{kind:"dash",name:"Рывок с лебёдкой"}]
   }
 };
 for (const p of PRESETS){
@@ -1198,12 +1207,14 @@ const ITEMS = [
   {id:"w_bow_long",name:"Длинный лук",icon:"🎯",slot:"weapon",group:"Фэнтези",rarity:"rare",tier:2,weaponType:"ranged",range:7,minRange:2,mods:{dmgMin:4,dmgMax:4,accuracy:3}},
   {id:"w_axe",name:"Секира",icon:"🪓",slot:"weapon",group:"Фэнтези",rarity:"rare",tier:2,weaponType:"melee",range:1,minRange:0,mods:{dmgMin:5,dmgMax:6,accuracy:-2},special:{kind:"charge",name:"Удар секиры",accMod:-10,mult:1.3,knockback:1}},
   {id:"w_pistol",name:"Пистолет",icon:"🔫",slot:"weapon",group:"Киберпанк",rarity:"rare",tier:2,weaponType:"ranged",range:6,minRange:1,mods:{dmgMin:5,dmgMax:5,accuracy:2}},
+  {id:"w_harpoon",name:"Гарпунная пушка",icon:"🧲",slot:"weapon",group:"Киберпанк",rarity:"rare",tier:2,weaponType:"ranged",range:3,minRange:0,mods:{dmgMin:3,dmgMax:4,accuracy:2}},
   {id:"w_staff",name:"Посох мага",icon:"🪄",slot:"weapon",group:"Фэнтези",rarity:"epic",tier:3,weaponType:"magic",range:6,minRange:2,mods:{dmgMin:5,dmgMax:6,accuracy:4},special:{kind:"attack",name:"Арканный разряд",accMod:0,mult:1.2}},
   {id:"w_hammer",name:"Молот войны",icon:"🔨",slot:"weapon",group:"Фэнтези",rarity:"epic",tier:3,weaponType:"melee",range:1,minRange:0,mods:{dmgMin:7,dmgMax:8},special:{kind:"power_attack",name:"Молот войны",accMod:-15,mult:1.4}},
   {id:"w_blade_grave",name:"Клинок могилы",icon:"☠️",slot:"weapon",group:"Фэнтези",rarity:"epic",tier:3,weaponType:"melee",range:1,minRange:0,mods:{dmgMin:4,dmgMax:5},special:{kind:"venom",name:"Могильный яд",value:3}},
   {id:"w_sniper",name:"Снайперская винтовка",icon:"🔭",slot:"weapon",group:"Киберпанк",rarity:"epic",tier:3,weaponType:"ranged",range:10,minRange:4,mods:{dmgMin:8,dmgMax:9,accuracy:2,crit:5}},
   {id:"w_dawn",name:"Клинок «Рассвет»",icon:"🌅",slot:"weapon",group:"Фэнтези",rarity:"legendary",tier:3,weaponType:"melee",range:1,minRange:0,mods:{dmgMin:8,dmgMax:9,accuracy:5},special:{kind:"leech",name:"Рассветный удар",value:40,accMod:-5,mult:1}},
   {id:"w_storm",name:"«Гроза» — плазменная пушка",icon:"⚡",slot:"weapon",group:"Киберпанк",rarity:"legendary",tier:3,weaponType:"magic",range:7,minRange:1,mods:{dmgMin:9,dmgMax:10,accuracy:2},special:{kind:"attack",name:"Плазменный выстрел",accMod:-5,mult:1.3}},
+  {id:"w_ash_staff",name:"Пепельный посох",icon:"🌋",slot:"weapon",group:"Фэнтези",rarity:"legendary",tier:3,weaponType:"magic",range:6,minRange:2,mods:{dmgMin:5,dmgMax:6,accuracy:3},special:{kind:"zone",name:"Огненное кольцо",zoneKind:"fire",value:3,rounds:2,range:5,charges:3}},
   {id:"a_leather",name:"Кожаная броня",icon:"🦺",slot:"armor",group:"Фэнтези",rarity:"common",tier:1,mods:{armor:1,hp:8}},
   {id:"a_vest",name:"Разгрузочный жилет",icon:"🎽",slot:"armor",group:"Фэнтези",rarity:"common",tier:1,mods:{armor:1,init:2}},
   {id:"a_chain",name:"Кольчуга",icon:"⛓️",slot:"armor",group:"Фэнтези",rarity:"rare",tier:2,mods:{armor:2,hp:10}},
@@ -1225,6 +1236,7 @@ const ITEMS = [
   {id:"x_smoke",name:"Дымовая шашка",icon:"💨",slot:"accessory",group:"Киберпанк",rarity:"epic",tier:3,active:{kind:"evade",name:"Дымовая шашка",cost:0,cd:0,charges:2}},
   {id:"x_cloak_shadows",name:"Плащ теней",icon:"🧥",slot:"accessory",group:"Фэнтези",rarity:"epic",tier:3,mods:{dodge:8,init:2}},
   {id:"x_micro_regen",name:"Микросхема «Регенерация»",icon:"🔋",slot:"accessory",group:"Киберпанк",rarity:"epic",tier:3,effects:{regenHp:3}},
+  {id:"x_serum_reset",name:"Сыворотка «Перезагрузка»",icon:"🧬",slot:"accessory",group:"Киберпанк",rarity:"epic",tier:3,active:{kind:"cleanse",name:"Сыворотка «Перезагрузка»",cost:0,cd:0,charges:1}},
   {id:"x_vamp_heart",name:"Сердце вампира",icon:"❤️",slot:"accessory",group:"Фэнтези",rarity:"legendary",tier:3,effects:{leechPct:20}}
 ];
 const ITEMS_BY_ID = {};
@@ -1245,6 +1257,7 @@ const ITEM_TEMPLATES = {
   "Следопыт":{weapon:"w_bow_long",armor:"a_leather",accessory:"x_boots_wind"},
   "Берсерк":{weapon:"w_axe",armor:"a_leather",accessory:"x_thorn_belt"},
   "Дроновод":{weapon:"w_pistol",armor:"a_synth",accessory:"x_potion_heal"},
+  "Стропальщик":{weapon:"w_harpoon",armor:"a_chain",accessory:"x_ring_power"},
   "Крио-техник":{weapon:"w_staff",armor:"a_synth",accessory:"x_amulet_life"}
 };
 function weaponTypeName(t){ return t === "melee" ? "Мили" : t === "magic" ? "Магия" : "Стрельба"; }
@@ -1307,6 +1320,7 @@ function applyItemMods(u, it){
     if (it.special){
       const sp = clone(it.special);
       sp.name = sp.name || it.name;
+      if (sp.charges !== undefined) sp.chargesMax = sp.charges;
       u.abilities.push(sp);
     }
   }
@@ -1862,8 +1876,33 @@ function attackModifiers(att, dfn){
   return {ok:true, chance: clamp(chance, 5, 95), reason:"ok"};
 }
 
+function pullCell(att, dfn){
+  if (cheb(att.x, att.y, dfn.x, dfn.y) > 3) return null;
+  if (cheb(att.x, att.y, dfn.x, dfn.y) <= 1) return null;
+  const sx = sign(att.x - dfn.x), sy = sign(att.y - dfn.y);
+  const cands = [
+    [dfn.x + sx, dfn.y + sy],
+    [dfn.x + sx, dfn.y],
+    [dfn.x, dfn.y + sy]
+  ];
+  for (const [cx, cy] of cands){
+    if (!inB(cx, cy)) continue;
+    if (cx === dfn.x && cy === dfn.y) continue;
+    if (moveCost(cx, cy) === null) continue;
+    if (unitAt(cx, cy)) continue;
+    return [cx, cy];
+  }
+  return null;
+}
+function pullDestinationWorth(unit, dfn){
+  const dest = pullCell(unit, dfn);
+  if (!dest) return false;
+  if (HOLD_CELLS.has(key(dest[0], dest[1]))) return true;
+  if (CELLFX.has(key(dest[0], dest[1]))) return true;
+  return alliesOf(unit).some(al => al !== unit && cheb(al.x, al.y, dest[0], dest[1]) <= 1);
+}
 async function resolveAttack(att, dfn, opts = {}){
-  const {accMod = 0, dmgMult = 1, rider = null, label = "атака", knockback = 0} = opts;
+  const {accMod = 0, dmgMult = 1, rider = null, label = "атака", knockback = 0, pull = 0} = opts;
   const m = attackModifiers(att, dfn);
   if (!m.ok){ log(`${att.name}: не может атаковать (${m.reason}).`, "sys"); return false; }
   const chance = clamp(m.chance + accMod, 5, 95);
@@ -1909,6 +1948,14 @@ async function resolveAttack(att, dfn, opts = {}){
       addStatus(dfn, rider.status, rider.rounds || 1, rider.power || 0,
                 {accMod: rider.accMod || 0, dodgeMod: rider.dodgeMod || 0, label: rider.label || null});
       log(`   ${dfn.name}: эффект «${rider.label || STATUS_NAMES[rider.status] || rider.status}» на ${rider.rounds || 1} ход(ов).`, "sys");
+    }
+    if (pull > 0){
+      for (let pi = 0; pi < pull; pi++){
+        const pc = pullCell(att, dfn);
+        if (!pc) break;
+        log(`   ${dfn.name} притянут на (${pc[0]}, ${pc[1]}).`, "sys");
+        await slideToken(dfn, pc[0], pc[1]);
+      }
     }
     if (knockback > 0){
       const nx = dfn.x + sign(dfn.x - att.x) * knockback;
@@ -1989,6 +2036,10 @@ async function resolveAoE(att, center, ability){
 
 async function useAttackAbility(att, ability, dfn){
   if (!ability) return resolveAttack(att, dfn, {label:"атака"});
+  if (ability.kind === "pull" && (cheb(att.x, att.y, dfn.x, dfn.y) > 3 || !pullCell(att, dfn))){
+    log(`${att.name}: притянуть некуда или слишком далеко (работает на дистанции до 3).`, "sys");
+    return false;
+  }
   if (!spendResource(att, ability)) return false;
   const kind = ability.kind;
   const name = ability.name || ABILITIES[kind].name;
@@ -2004,6 +2055,8 @@ async function useAttackAbility(att, ability, dfn){
     return resolveAttack(att, dfn, {accMod: (ability.accMod || 0) + modOf(att, "INT") * 2, dmgMult: ability.mult ?? 1, dmgFlat: modOf(att, "INT"), rider: ability.rider || null, label:name, knockback: ability.knockback || 0});
   if (kind === "leech")
     return resolveAttack(att, dfn, {accMod: ability.accMod ?? -5, dmgMult: ability.mult ?? 1, knockback: ability.knockback || 0, leechPct: ability.value ?? 50, label:name});
+  if (kind === "pull")
+    return resolveAttack(att, dfn, {accMod: ability.accMod ?? -15, dmgMult: ability.mult ?? 0.8, pull: ability.pull ?? 1, label:name});
   return false;
 }
 
@@ -2060,6 +2113,7 @@ function abilityDesc(a){
   if (a.kind === "heal") return `лечение ${a.value ?? 15} HP`;
   if (a.kind === "venom") return `яд ${a.value ?? 3} ур./ход, 3 хода`;
   if (a.kind === "leech") return `лечит на ${a.value ?? 50}% нанесённого урона`;
+  if (a.kind === "pull") return `тянет цель на ${a.pull ?? 1} клетку к вам (дистанция до 3)`;
   if (a.kind === "power_attack") return `точность ${(a.accMod ?? -25) > 0 ? "+" : ""}${a.accMod ?? -25}%, урон ×${a.mult ?? 1.5}`;
   if (a.kind === "charge") return `точность ${(a.accMod ?? -10) > 0 ? "+" : ""}${a.accMod ?? -10}%, урон ×${a.mult ?? 1.4}, ослабление цели`;
   if (a.kind === "stun") return `точность ${(a.accMod ?? -10) > 0 ? "+" : ""}${a.accMod ?? -10}%, оглушает при попадании`;
@@ -2095,6 +2149,7 @@ function abilityDetailText(a){
     case "charge": return `Атака вплотную: ${(a.accMod ?? -10) > 0 ? "+" : ""}${a.accMod ?? -10}% к попаданию, урон ×${a.mult ?? 1.4}; при попадании цель ослаблена (−20% к точности) на 1 ход.${kb}`;
     case "venom": return `Атака: при попадании яд на 3 хода — ${a.value ?? 3} урона в начале хода цели, игнорирует броню.${kb}`;
     case "leech": return `Атака: при попадании лечит атакующего на ${a.value ?? 50}% фактически нанесённого урона.${kb}`;
+    case "pull": return `Атака: ${(a.accMod ?? -15) > 0 ? "+" : ""}${a.accMod ?? -15}% к попаданию, урон ×${a.mult ?? 0.8}; при попадании тянет цель на ${a.pull ?? 1} клетку к вам (работает только на дистанции до 3 клеток, клетка назначения должна быть свободна).`;
     case "stun": return `Атака: ${(a.accMod ?? -10) > 0 ? "+" : ""}${a.accMod ?? -10}% к попаданию; при попадании цель пропускает следующий ход.`;
     case "aoe": return `Площадная: все враги в радиусе ${a.radius ?? 1} (по Чебышёву) от выбранной цели получают урон ×${a.mult ?? 1} — бросок попадания отдельно по каждому.`;
     case "heal": return `Поддержка: лечит союзника (или себя) в радиусе ${HEAL_RANGE} на ${a.value ?? 15} HP.`;
@@ -2217,35 +2272,38 @@ async function manualZonePlace(x, y){
   maybeAutoEnd();
 }
 async function aiZoneStep(unit){
-  const ab = unit.abilities.find(a => a.kind === "zone");
-  if (!ab || !hasActions() || !canAfford(unit, ab)) return false;
-  const R = ab.range || 5;
-  const cells = [];
-  for (let x = unit.x - R; x <= unit.x + R; x++){
-    for (let y = unit.y - R; y <= unit.y + R; y++){
-      if (!inB(x,y)) continue;
-      if (cheb(unit.x,unit.y,x,y) > R) continue;
-      if (moveCost(x,y) === null) continue;
-      cells.push([x,y]);
+  for (const ab of unit.abilities.filter(a => a.kind === "zone")){
+    if (!hasActions() || !canAfford(unit, ab)) continue;
+    const R = ab.range || 5;
+    const cells = [];
+    for (let x = unit.x - R; x <= unit.x + R; x++){
+      for (let y = unit.y - R; y <= unit.y + R; y++){
+        if (!inB(x,y)) continue;
+        if (cheb(unit.x,unit.y,x,y) > R) continue;
+        if (moveCost(x,y) === null) continue;
+        cells.push([x,y]);
+      }
     }
-  }
-  let cell = null;
-  if (ab.zoneKind === "bless"){
-    const hurt = alliesOf(unit).filter(a => a.hp < a.maxHp && a.hp / a.maxHp <= 0.7)
-      .sort((x,y) => x.hp/x.maxHp - y.hp/y.maxHp)[0];
-    if (hurt && cells.some(([x,y]) => x === hurt.x && y === hurt.y)) cell = [hurt.x, hurt.y];
-  } else {
-    let bestN = 0;
-    for (const [x,y] of cells){
-      const n = foesOf(unit).filter(f => cheb(f.x,f.y,x,y) <= 1).length;
-      if (n > bestN){ bestN = n; cell = [x,y]; }
+    let cell = null;
+    if (ab.zoneKind === "bless"){
+      const hurt = alliesOf(unit).filter(a => a.hp < a.maxHp && a.hp / a.maxHp <= 0.7)
+        .sort((x,y) => x.hp/x.maxHp - y.hp/y.maxHp)[0];
+      if (hurt && cells.some(([x,y]) => x === hurt.x && y === hurt.y)) cell = [hurt.x, hurt.y];
+    } else {
+      let bestN = 0;
+      for (const [x,y] of cells){
+        const n = foesOf(unit).filter(f => cheb(f.x,f.y,x,y) <= 1).length;
+        if (n > bestN){ bestN = n; cell = [x,y]; }
+      }
     }
+    if (!cell) continue;
+    placeZone(unit, cell[0], cell[1], ab);
+    await sleep(420);
+    return true;
   }
-  if (!cell) return false;
-  placeZone(unit, cell[0], cell[1], ab);
-  await sleep(420);
-  return true;
+  return false;
 }
+
 async function opportunityAttacks(mover, fromPos, pathCells){
   if (!pathCells || !pathCells.length || mover.hp <= 0) return;
   if (!S.reactedThisRound) S.reactedThisRound = new Set();
@@ -2319,7 +2377,7 @@ async function aiTryAttack(unit){
                       .sort((a,b) => threatScore(b) - threatScore(a));
   if (!inRange.length) return false;
   const t = S.aiDiff === "easy" ? inRange[Math.floor(Math.random() * inRange.length)] : inRange[0];
-  const specials = unit.abilities.filter(a => ["venom","stun","charge","attack","leech"].includes(a.kind) && canAfford(unit, a) && !(a.kind === "charge" && unit.range > 1));
+  const specials = unit.abilities.filter(a => ["venom","stun","charge","attack","leech","pull"].includes(a.kind) && canAfford(unit, a) && !(a.kind === "charge" && unit.range > 1) && !(a.kind === "pull" && (cheb(unit.x, unit.y, t.x, t.y) > 3 || !pullDestinationWorth(unit, t))));
   const power = hasAbility(unit, "power_attack");
   const r = Math.random();
   const pickSpecial = () => {
@@ -2638,7 +2696,7 @@ function bestTarget(unit){
   return list[0] || null;
 }
 const ACTION_CATEGORIES = [
-  {title:"⚔️ Атаки", kinds:["power_attack","charge","venom","stun","attack","leech"]},
+  {title:"⚔️ Атаки", kinds:["power_attack","charge","venom","stun","attack","leech","pull"]},
   {title:"💥 Площадь и зоны", kinds:["aoe","zone"]},
   {title:"💚 Поддержка", kinds:["heal","cleanse","guard"]},
   {title:"🏃 Движение и защита", kinds:["dash","evade","blink","self_buff"]}
@@ -2891,6 +2949,7 @@ function abilityAttackOpts(att, ability){
   if (kind === "venom") return {accMod: ability.accMod ?? 0, dmgMult: ability.mult ?? 1, knockback:ability.knockback || 0, rider:{status:"poison", label:`Яд ${ability.value ?? 3}/ход`}, label:name};
   if (kind === "stun") return {accMod: ability.accMod ?? -10, dmgMult: ability.mult ?? 1, knockback:0, rider:{status:"stun", label:"Оглушение"}, label:name};
   if (kind === "leech") return {accMod: ability.accMod ?? -5, dmgMult: ability.mult ?? 1, knockback: ability.knockback || 0, rider:null, label:name, leechPct: ability.value ?? 50};
+  if (kind === "pull") return {accMod: ability.accMod ?? -15, dmgMult: ability.mult ?? 0.8, pull: ability.pull ?? 1, rider:null, label:name};
   if (kind === "attack") return {accMod:(ability.accMod || 0) + modOf(att, "INT") * 2, dmgMult:ability.mult ?? 1, dmgFlat: modOf(att, "INT"), knockback:ability.knockback || 0, rider:ability.rider || null, label:name};
   return {accMod:0, dmgMult:1, knockback:0, rider:null, label:name};
 }
@@ -2923,7 +2982,8 @@ function forecastParts(att, dfn, ability){
   const rawMax = Math.floor(att.dmgMax * (opts.dmgMult || 1)) + (opts.dmgFlat || 0);
   const finMin = Math.max(1, rawMin - dfn.armor);
   const finMax = Math.max(1, rawMax - dfn.armor);
-  return {ok:m.ok, reason:m.reason, chance, parts, finMin, finMax, crit:att.crit, opts};
+  const pullFar = ability && ability.kind === "pull" && cheb(att.x, att.y, dfn.x, dfn.y) > 3;
+  return {ok: m.ok && !pullFar, reason: pullFar ? "притяжение работает только на дистанции до 3 клеток" : m.reason, chance, parts, finMin, finMax, crit:att.crit, opts};
 }
 function openForecast(ability, target){
   const u = S.current;
@@ -2935,6 +2995,7 @@ function openForecast(ability, target){
   $("fcTitle").innerHTML = `<b>${escapeHtml(u.name)}</b> → <b>${escapeHtml(target.name)}</b>${ability ? ` <span class="abkind">${escapeHtml(f.opts.label)}</span>` : ""}`;
   let rows = f.parts.map(([k,v]) => `<div><span>${escapeHtml(k)}</span><b>${escapeHtml(v)}</b></div>`).join("");
   if (f.opts.knockback) rows += `<div><span>Отброс</span><b>${f.opts.knockback} кл.</b></div>`;
+  if (f.opts.pull) rows += `<div><span>Притяжение</span><b>на ${f.opts.pull} клетку к вам</b></div>`;
   if (f.opts.rider) rows += `<div><span>Эффект при попадании</span><b>${escapeHtml(f.opts.rider.label || f.opts.rider.status || "")}</b></div>`;
   if (f.opts.leechPct) rows += `<div><span>Вампиризм</span><b>лечит на ${f.opts.leechPct}% урона</b></div>`;
   if (cost > 0) rows += `<div><span>Стоимость</span><b>${cost} ${resourceIconFor(u.resourceName)} ${escapeHtml(u.resourceName)}</b></div>`;
@@ -3252,6 +3313,7 @@ function defaultAbility(kind){
   if (kind === "blink"){ ab.range = 3; }
   if (kind === "zone"){ ab.zoneKind = "fire"; ab.value = 3; ab.rounds = 2; ab.range = 5; }
   if (kind === "leech"){ ab.accMod = -5; ab.mult = 1; ab.value = 50; }
+  if (kind === "pull"){ ab.accMod = -15; ab.mult = 0.8; ab.pull = 1; }
   const dcd = DEFAULT_CDS[kind] || 0;
   if (dcd > 0) ab.cd = dcd;
   return ab;
@@ -3273,6 +3335,7 @@ const AB_PARAM_SPEC = {
   zone:[["value","сила"],["rounds","ходы"],["range","радиус"],["cost","цена ресурса"],["cd","перезарядка, ходов"]],
   aura:[["value","сила"]],
   leech:[["accMod","шанс попасть ±"],["mult","урон ×"],["value","лечение %"],["cost","цена ресурса"],["cd","перезарядка, ходов"]],
+  pull:[["accMod","шанс попасть ±"],["mult","урон ×"],["pull","тяга (кл.)"],["cost","цена ресурса"],["cd","перезарядка, ходов"]],
 };
 const AB_PARAM_DEFAULTS = {
   power_attack:{accMod:-25, mult:1.5, knockback:0, cost:20, cd:2},
@@ -3291,6 +3354,7 @@ const AB_PARAM_DEFAULTS = {
   zone:{value:3, rounds:2, range:5, cost:20, cd:2},
   aura:{value:8},
   leech:{accMod:-5, mult:1, value:50, cost:20, cd:2},
+  pull:{accMod:-15, mult:0.8, pull:1, cost:30, cd:3},
 };
 function abilityParamsHTML(kind){
   const dflt = AB_PARAM_DEFAULTS[kind] || {};
@@ -3311,7 +3375,7 @@ function readAbilityParams(kind){
   const getEl = f => box ? box.querySelector(`[data-f="${f}"]`) : null;
   const num = (f, d) => { const el = getEl(f); const v = el ? parseFloat(el.value) : NaN; return Number.isFinite(v) ? v : d; };
   const txt = f => { const el = getEl(f); return el ? String(el.value || "").trim() : ""; };
-  const CLAMPS = {cost:[0,80], cd:[0,5], value:[0,60], radius:[0,2], mult:[0.5,2.5], accMod:[-60,40], knockback:[0,2], range:[1,8], rounds:[1,4], dodgeMod:[-20,50]};
+  const CLAMPS = {cost:[0,80], cd:[0,5], value:[0,60], radius:[0,2], mult:[0.5,2.5], accMod:[-60,40], knockback:[0,2], range:[1,8], rounds:[1,4], dodgeMod:[-20,50], pull:[0,1]};
   for (const [f] of (AB_PARAM_SPEC[kind] || [])){
     if (f.startsWith("rider") || f.startsWith("status")) continue;
     const cl = CLAMPS[f] || [-9999, 9999];
@@ -4540,6 +4604,7 @@ const AI_SYSTEM_PROMPT = `Ты — генератор персонажей дл�
 - "venom": {"value":2..4} атака с ядом на 3 хода.
 - "stun": атака с оглушением цели на ход.
 - "leech": {"value":30..60 (процент нанесённого урона, который лечит самого атакующего), "accMod":-30..0, "mult":0.7..1.2} атака-вампиризм.
+- "pull": {"accMod":-30..0, "mult":0.6..1.0, "pull":1} притяжение: при попадании тянет цель на 1 клетку к атакующему (только на дистанции до 3 клеток).
 - "aura": {"affects":"ally" или "enemy", "value":5..15} пассив: союзники рядом точнее / враги рядом хуже попадают (радиус 2).
 Баланс: суммарная мощь — как у обычных бойцов (здоровье 30-80, средний урон 8-14). Ресурс: resourceName — имя пула в стиле персонажа (Мана, Энергия, Стойкость, Токсин, Дух, Фокус); способности тратят ресурс (лечение ~30, AoE ~40, выпады ~20, обычная атака бесплатна), ресурс восстанавливается в начале своего хода (+30/45/70 по уровням 1/2/3) Способности имеют cd — перезарядку в своих ходах (мощные 2-3, простые 1-2): указывай поле "cd" в объекте способности. Сильнейшие приёмы помечай once:true (одноразовые за бой). Сильные эффекты компенсируй слабостями (низкое HP, маленький урон, отрицательный accMod, маленький радиус). Не делай одновременно hpBase>30, высокое Телосложение и большой урон. Имена, названия способностей и лор — по-русски, в стиле запроса. Верни только JSON.`;
 
@@ -4635,6 +4700,7 @@ function sanitizeCharacter(raw){
     if (kind === "venom") ab.value = numI(a.value, 3, 1, 6);
     if (kind === "guard") ab.value = numI(a.value, 20, 5, 40);
     if (kind === "leech"){ ab.value = numI(a.value, 50, 0, 60); ab.accMod = numI(a.accMod, -5, -30, 10); ab.mult = numF(a.mult, 1, 0.5, 2); }
+    if (kind === "pull"){ ab.accMod = numI(a.accMod, -15, -30, 10); ab.mult = numF(a.mult, 0.8, 0.5, 2); ab.pull = numI(a.pull, 1, 0, 1); }
     if (kind === "aura"){
       ab.affects = a.affects === "enemy" ? "enemy" : "ally";
       ab.value = numI(a.value, ab.affects === "enemy" ? 10 : 8, 2, 25);
