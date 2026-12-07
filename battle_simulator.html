@@ -341,21 +341,32 @@
       <label>Имя</label><input type="text" id="c-name" value="Воин" maxlength="24">
       <div class="row2">
         <div><label>Символ (эмодзи/буква)</label><input type="text" id="c-symbol" value="В" maxlength="2"></div>
-        <div><label>Здоровье</label><input type="number" id="c-hp" value="50" min="10" max="200"></div>
+        <div><label>База HP (класс)</label><input type="number" id="c-hpbase" value="10" min="0" max="40"></div>
+      </div>
+      <label>Характеристики (как в НРИ)</label>
+      <div class="row3">
+        <div><label>Сила <span id="c-str-mod"></span></label><input type="number" id="c-str" value="10" min="3" max="20"></div>
+        <div><label>Ловкость <span id="c-dex-mod"></span></label><input type="number" id="c-dex" value="10" min="3" max="20"></div>
+        <div><label>Телосложение <span id="c-con-mod"></span></label><input type="number" id="c-con" value="10" min="3" max="20"></div>
       </div>
       <div class="row3">
-        <div><label>Точность %</label><input type="number" id="c-acc" value="65" min="30" max="95"></div>
+        <div><label>Интеллект <span id="c-int-mod"></span></label><input type="number" id="c-int" value="10" min="3" max="20"></div>
+        <div><label>Мудрость <span id="c-wis-mod"></span></label><input type="number" id="c-wis" value="10" min="3" max="20"></div>
+        <div><label>Харизма <span id="c-cha-mod"></span></label><input type="number" id="c-cha" value="10" min="3" max="20"></div>
+      </div>
+      <div class="row3">
+        <div><label>Точность оружия (база)</label><input type="number" id="c-acc" value="65" min="40" max="85"></div>
         <div><label>Урон мин</label><input type="number" id="c-dmin" value="5" min="1" max="50"></div>
         <div><label>Урон макс</label><input type="number" id="c-dmax" value="10" min="1" max="60"></div>
       </div>
       <div class="row3">
         <div><label>Броня</label><input type="number" id="c-armor" value="0" min="0" max="10"></div>
-        <div><label>Уклонение %</label><input type="number" id="c-dodge" value="5" min="0" max="50"></div>
-        <div><label>Крит %</label><input type="number" id="c-crit" value="10" min="0" max="60"></div>
+        <div><label>Уклонение (база)</label><input type="number" id="c-dodge" value="5" min="0" max="35"></div>
+        <div><label>Крит (база)</label><input type="number" id="c-crit" value="10" min="0" max="40"></div>
       </div>
       <div class="row3">
         <div><label>Ход (MP)</label><input type="number" id="c-move" value="4" min="1" max="10"></div>
-        <div><label>Инициатива</label><input type="number" id="c-init" value="5" min="1" max="10"></div>
+        <div><label>Инициатива (база)</label><input type="number" id="c-init" value="5" min="0" max="10"></div>
         <div><label>Дальность (1=мили)</label><input type="number" id="c-range" value="1" min="1" max="12"></div>
       </div>
       <label>Мин. дистанция без штрафа (для дальних)</label>
@@ -556,52 +567,52 @@ function applyRegen(u){
 }
 
 const PRESETS = [
- {group:"Фэнтези",name:"Рыцарь",symbol:"🛡️",maxHp:60,accuracy:65,dmgMin:8,dmgMax:14,armor:4,dodge:5,crit:10,critMult:1.5,move:4,init:4,range:1,minRange:0,
+ {group:"Фэнтези",name:"Рыцарь",symbol:"🛡️",hpBase:20,scores:{STR:16,DEX:10,CON:14,INT:8,WIS:12,CHA:10},accuracy:59,dodge:5,crit:10,init:4,dmgMin:8,dmgMax:14,armor:4,move:4,range:1,minRange:0,critMult:1.5,
   lore:"Танк ближнего боя. Принимает урон на себя и прикрывает союзников стражей; щит и уклонение помогают пережить фокус по нему.",
   abilities:[{kind:"power_attack",name:"Мощный удар"}],
   tier2Abilities:[{kind:"evade",name:"Защита щитом"},{kind:"guard",name:"Прикрыть щитом",value:20}],
   tier3Abilities:[{kind:"charge",name:"Рывок щитом",knockback:1}]},
- {group:"Фэнтези",name:"Маг",symbol:"🔮",maxHp:34,accuracy:70,dmgMin:10,dmgMax:18,armor:0,dodge:10,crit:15,critMult:1.5,move:4,init:6,range:6,minRange:2,
+ {group:"Фэнтези",name:"Маг",symbol:"🔮",hpBase:2,scores:{STR:8,DEX:12,CON:10,INT:17,WIS:13,CHA:11},accuracy:68,dodge:8,crit:14,init:5,dmgMin:10,dmgMax:18,armor:0,move:4,range:6,minRange:2,critMult:1.5,
   lore:"Хрупкий артиллерист: взрывы по площади, лечение раненых и аура точности. Держите его в укрытии за спинами союзников.",
   abilities:[{kind:"aoe",name:"Взрыв",radius:1,mult:1}],
   tier2Abilities:[{kind:"heal",name:"Лечение",value:16},{kind:"aura",name:"Поток силы",affects:"ally",value:8}],
   tier3Abilities:[{kind:"attack",name:"Ледяной осколок",accMod:-15,mult:1.2,rider:{status:"chill",label:"Озноб",rounds:2,accMod:15}},{kind:"blink",name:"Телепорт",range:3}]},
- {group:"Фэнтези",name:"Лучник",symbol:"🏹",maxHp:42,accuracy:75,dmgMin:7,dmgMax:12,armor:1,dodge:15,crit:20,critMult:1.5,move:6,init:7,range:7,minRange:2,
+ {group:"Фэнтези",name:"Лучник",symbol:"🏹",hpBase:6,scores:{STR:11,DEX:17,CON:12,INT:10,WIS:14,CHA:9},accuracy:69,dodge:9,crit:18,init:4,dmgMin:7,dmgMax:12,armor:1,move:6,range:7,minRange:2,critMult:1.5,
   lore:"Мобильный стрелок с высокой точностью и шансом крита. Рывок помогает держать удобную дистанцию и прятаться за укрытия.",
   abilities:[{kind:"power_attack",name:"Прицельный выстрел"}],
   tier2Abilities:[{kind:"dash",name:"Рывок"}],
   tier3Abilities:[{kind:"attack",name:"Подавляющий выстрел",accMod:5,mult:1.3,rider:{status:"weakened",label:"Подавление",rounds:1,accMod:20}}]},
- {group:"Фэнтези",name:"Плут",symbol:"🗡️",maxHp:44,accuracy:72,dmgMin:6,dmgMax:11,armor:1,dodge:25,crit:25,critMult:1.5,move:6,init:8,range:1,minRange:0,
+ {group:"Фэнтези",name:"Плут",symbol:"🗡️",hpBase:8,scores:{STR:10,DEX:17,CON:12,INT:12,WIS:9,CHA:14},accuracy:72,dodge:19,crit:20,init:5,dmgMin:6,dmgMax:11,armor:1,move:6,range:1,minRange:0,critMult:1.5,
   lore:"Быстрый ассасин: отравленный клинок и высокое уклонение. Отброс от яда ломает позиции стрелков.",
   abilities:[{kind:"venom",name:"Отравленный клинок",value:3,knockback:1}],
   tier2Abilities:[{kind:"dash",name:"Рывок"}],
   tier3Abilities:[{kind:"attack",name:"Коварный укол",rider:{status:"poison",label:"Сильный яд",rounds:3,power:4}},{kind:"evade",name:"Тень"}]},
- {group:"Киберпанк",name:"Ронин",symbol:"🥷",maxHp:52,accuracy:74,dmgMin:9,dmgMax:15,armor:2,dodge:15,crit:30,critMult:1.5,move:5,init:7,range:1,minRange:0,
+ {group:"Киберпанк",name:"Ронин",symbol:"🥷",hpBase:14,scores:{STR:15,DEX:15,CON:13,INT:12,WIS:13,CHA:9},accuracy:70,dodge:11,crit:29,init:5,dmgMin:9,dmgMax:15,armor:2,move:5,range:1,minRange:0,critMult:1.5,
   lore:"Дисциплинированный мечник. Таранный удар отбрасывает врага, а круговой удар наказывает столпившихся противников.",
   abilities:[{kind:"charge",name:"Режущий рывок",knockback:1}],
   tier2Abilities:[{kind:"evade",name:"Уклонение"}],
   tier3Abilities:[{kind:"aoe",name:"Круговой удар",radius:1,mult:0.9}]},
- {group:"Киберпанк",name:"Киборг-танк",symbol:"🤖",maxHp:75,accuracy:60,dmgMin:10,dmgMax:16,armor:6,dodge:0,crit:5,critMult:1.5,move:3,init:3,range:4,minRange:0,
+ {group:"Киберпанк",name:"Киборг-танк",symbol:"🤖",hpBase:29,scores:{STR:17,DEX:8,CON:17,INT:10,WIS:9,CHA:8},accuracy:62,dodge:2,crit:7,init:4,dmgMin:10,dmgMax:16,armor:6,move:3,range:4,minRange:0,critMult:1.5,
   lore:"Тяжёлая пехота: много здоровья и брони, дробовик отбрасывает на средней дистанции, ремкомплект чинит себя и союзников.",
   abilities:[{kind:"power_attack",name:"Очередь в упор",knockback:1}],
   tier2Abilities:[{kind:"heal",name:"Ремкомплект",value:20}],
   tier3Abilities:[{kind:"aoe",name:"Шрапнель",radius:1,mult:0.8,once:true},{kind:"self_buff",name:"Бронепластины",status:{status:"plating",label:"Бронепластины",rounds:2,dodgeMod:15}}]},
- {group:"Киберпанк",name:"Снайпер",symbol:"🎯",maxHp:36,accuracy:80,dmgMin:14,dmgMax:22,armor:0,dodge:5,crit:25,critMult:1.5,move:3,init:5,range:10,minRange:4,
+ {group:"Киберпанк",name:"Снайпер",symbol:"🎯",hpBase:4,scores:{STR:9,DEX:18,CON:10,INT:13,WIS:15,CHA:8},accuracy:72,dodge:0,crit:22,init:1,dmgMin:14,dmgMax:22,armor:0,move:3,range:10,minRange:4,critMult:1.5,
   lore:"Стеклянная пушка: огромный урон и криты с максимальной дистанции, но почти беспомощен, если враг подошёл вплотную.",
   abilities:[{kind:"power_attack",name:"Выстрел по уязвимой точке"}],
   tier2Abilities:[{kind:"dash",name:"Перекат"}],
   tier3Abilities:[{kind:"attack",name:"Выстрел в голову",accMod:-20,mult:1.6,rider:{status:"stun",label:"Оглушение",rounds:1},once:true}]},
- {group:"Киберпанк",name:"Хакер",symbol:"💻",maxHp:38,accuracy:68,dmgMin:6,dmgMax:10,armor:1,dodge:10,crit:10,critMult:1.5,move:4,init:6,range:6,minRange:1,
+ {group:"Киберпанк",name:"Хакер",symbol:"💻",hpBase:4,scores:{STR:9,DEX:13,CON:11,INT:17,WIS:12,CHA:13},accuracy:66,dodge:8,crit:8,init:5,dmgMin:6,dmgMax:10,armor:1,move:4,range:6,minRange:1,critMult:1.5,
   lore:"Поддержка и контроль: оглушение, вирус, очищение союзников и глушилка, снижающая точность врагов рядом.",
   abilities:[{kind:"stun",name:"ЭМИ-импульс"}],
   tier2Abilities:[{kind:"venom",name:"Вирус",value:3},{kind:"cleanse",name:"Сброс протоколов"}],
   tier3Abilities:[{kind:"aura",name:"Глушилка",affects:"enemy",value:10}]},
- {group:"Фэнтези",name:"Жрец",symbol:"✝️",maxHp:42,accuracy:65,dmgMin:5,dmgMax:9,armor:1,dodge:10,crit:10,critMult:1.5,move:5,init:6,range:5,minRange:1,
+ {group:"Фэнтези",name:"Жрец",symbol:"✝️",hpBase:4,scores:{STR:10,DEX:11,CON:13,INT:12,WIS:17,CHA:13},accuracy:65,dodge:10,crit:10,init:6,dmgMin:5,dmgMax:9,armor:1,move:5,range:5,minRange:1,critMult:1.5,
   lore:"Целитель передовой линии: сильное лечение, снятие проклятий и благословение-страж. Главная цель для вражеского фокуса — прикрывайте его.",
   abilities:[{kind:"heal",name:"Исцеление",value:20}],
   tier2Abilities:[{kind:"cleanse",name:"Снятие проклятия"}],
   tier3Abilities:[{kind:"guard",name:"Благословение",value:25},{kind:"zone",name:"Святая земля",zoneKind:"bless",value:4,rounds:2,range:5,once:true}]},
- {group:"Киберпанк",name:"Медик",symbol:"💉",maxHp:46,accuracy:62,dmgMin:6,dmgMax:11,armor:2,dodge:8,crit:5,critMult:1.5,move:4,init:5,range:5,minRange:1,
+ {group:"Киберпанк",name:"Медик",symbol:"💉",hpBase:6,scores:{STR:11,DEX:12,CON:14,INT:14,WIS:15,CHA:11},accuracy:60,dodge:6,crit:4,init:4,dmgMin:6,dmgMax:11,armor:2,move:4,range:5,minRange:1,critMult:1.5,
   lore:"Полевой медик: нанорой лечат раненых, детокс-паки снимают яд и вирусы, дрон прикрывает союзника. Держится за укрытиями за спинами отряда.",
   abilities:[{kind:"heal",name:"Нанорой",value:22}],
   tier2Abilities:[{kind:"cleanse",name:"Детокс-пак"}],
@@ -623,6 +634,7 @@ const MECHANICS = [
  {t:"Зоны поля", d:"Способности зон меняют клетки на несколько ходов: огонь наносит урон в начале хода стоящего на нём, грязь делает клетку дорогой (3 MP), благословенная земля лечит в начале хода. Зоны действуют на всех — и на своих, и на чужих."},
  {t:"Режимы победы", d:"Помимо полного уничтожения можно выбрать: «Убей капитана» — побеждает тот, кто первым выбьет капитана соперника (первый боец команды, отмечен золотой рамкой); «Удерживай центр» — в конце каждого раунда сторона с большинством бойцов в центре получает очко, первое до 3 побеждает; «По очкам за 6 раундов» — побеждает команда с большим числом живых бойцов, затем с большим суммарным HP."},
  {t:"Перезарядка (CD)", d:"После использования способность уходит на перезарядку: мощные — на 2-3 своих хода, простые — на 1-2. Пока идёт перезарядка, способность недоступна, даже если ресурса хватает. Ауры перезарядки не имеют. Оставшиеся ходы видны на кнопке способности (⏳N). Одноразовые способности (помечены «1 раз») после применения недоступны до конца боя. Число действий за ход зависит от уровня бойца: 1-й уровень — 1 действие, 2-й — 2, 3-й — 3."},
+ {t:"Характеристики (НРИ)", d:"Шесть характеристик от 3 до 20: Сила, Ловкость, Телосложение, Интеллект, Мудрость, Харизма. Модификатор = (значение−10)/2 вниз. Сила даёт мили-урон и точность, Ловкость — дальний бой, уклонение, инициативу и криты, Телосложение — здоровье и пул ресурса, Интеллект — пул ресурса и силу атак/зон, Мудрость — силу лечения и стражи, Харизма — ауры и криты. Уровень персонажа (1/2/3) масштабирует итоговые значения и число действий."},
 ];
 
 /* ================= Утилиты ================= */
@@ -755,6 +767,37 @@ function genMap(){
 }
 
 /* ================= Бойцы ================= */
+function modOf(u, k){
+  const s = u && u.scores ? (u.scores[k] || 10) : 10;
+  return Math.floor((s - 10) / 2);
+}
+function deriveStats(p){
+  const melee = (p.range || 1) <= 1;
+  if (!p.scores){
+    return {maxHp:p.maxHp || 50, accuracy:p.accuracy || 65, dodge:p.dodge || 5, crit:p.crit || 10,
+            init:p.init || 5, dmgMin:p.dmgMin || 5, dmgMax:p.dmgMax || 10,
+            resourceMax:p.resourceMax || 100, resourceRegen:30};
+  }
+  const s = p.scores;
+  const strM = Math.floor(((s.STR || 10) - 10) / 2);
+  const dexM = Math.floor(((s.DEX || 10) - 10) / 2);
+  const conM = Math.floor(((s.CON || 10) - 10) / 2);
+  const intM = Math.floor(((s.INT || 10) - 10) / 2);
+  const chaM = Math.floor(((s.CHA || 10) - 10) / 2);
+  const dmgBonus = melee ? strM : dexM;
+  const dmin = Math.max(1, (p.dmgMin || 5) + dmgBonus);
+  const dmax = Math.max(dmin, (p.dmgMax || 10) + dmgBonus);
+  return {
+    maxHp: Math.max(10, (p.hpBase || 0) + (s.CON || 10) * 2 + 12),
+    accuracy: clamp((p.accuracy || 65) + (melee ? strM : dexM) * 2, 40, 95),
+    dodge: clamp((p.dodge || 5) + dexM * 2, 0, 60),
+    crit: clamp((p.crit || 10) + dexM + chaM, 0, 60),
+    init: (p.init || 5) + dexM,
+    dmgMin: dmin, dmgMax: dmax,
+    resourceMax: 100 + intM * 8 + conM * 4,
+    resourceRegen: 30 + conM,
+  };
+}
 function mkUnit(p, side, tier = 2){
   const u = clone(p);
   delete u.group;
@@ -764,12 +807,17 @@ function mkUnit(p, side, tier = 2){
   u.abilities = clone((p.abilities || [])
     .concat(tier >= 2 ? (p.tier2Abilities || []) : [])
     .concat(tier >= 3 ? (p.tier3Abilities || []) : []));
-  u.maxHp = Math.max(10, Math.round(p.maxHp * tm.hp));
-  u.dmgMin = Math.max(1, Math.round(p.dmgMin * tm.dmg));
-  u.dmgMax = Math.max(u.dmgMin, Math.round(p.dmgMax * tm.dmg));
+  const ds = deriveStats(p);
+  u.maxHp = Math.max(10, Math.round(ds.maxHp * tm.hp));
+  u.accuracy = ds.accuracy;
+  u.dodge = ds.dodge;
+  u.crit = ds.crit;
+  u.init = ds.init;
+  u.dmgMin = Math.max(1, Math.round(ds.dmgMin * tm.dmg));
+  u.dmgMax = Math.max(u.dmgMin, Math.round(ds.dmgMax * tm.dmg));
   u.hp = u.maxHp;
-  u.resourceMax = Math.round((p.resourceMax || RESOURCE_MAX_DEFAULT) * ((tm.res || 100) / 100));
-  u.resourceRegen = tm.regen || RESOURCE_REGEN;
+  u.resourceMax = Math.max(20, Math.round(ds.resourceMax * ((tm.res || 100) / 100)));
+  u.resourceRegen = Math.max(5, (tm.regen || 30) + (ds.resourceRegen - 30));
   u.resource = u.resourceMax;
   u.resourceName = p.resourceName || resourceNameFor(p);
   u.cooldowns = {};
@@ -816,8 +864,9 @@ function auraBonusFor(att){
     const aura = v.abilities.find(a => a.kind === "aura");
     if (!aura) continue;
     if (cheb(v.x,v.y,att.x,att.y) > 2) continue;
-    if (v.side === att.side && aura.affects !== "enemy") bonus += aura.value || 8;
-    if (v.side !== att.side && aura.affects === "enemy") bonus -= aura.value || 10;
+    const av = (aura.value || (aura.affects === "enemy" ? 10 : 8)) + modOf(v, "CHA") * 2;
+    if (v.side === att.side && aura.affects !== "enemy") bonus += av;
+    if (v.side !== att.side && aura.affects === "enemy") bonus -= av;
   }
   return bonus;
 }
@@ -1065,6 +1114,7 @@ async function resolveAttack(att, dfn, opts = {}){
   const crit = rnd(1,100) <= att.crit;
   if (crit) dmg = Math.floor(dmg * att.critMult);
   dmg = Math.floor(dmg * dmgMult);
+  dmg += (opts.dmgFlat || 0);
   const final = Math.max(1, dmg - dfn.armor);
   const wasAlive = dfn.hp > 0;
   dfn.hp = Math.max(0, dfn.hp - final);
@@ -1115,7 +1165,7 @@ async function resolveAoE(att, center, ability){
   for (const k in att.statuses) attPen += att.statuses[k].accMod || 0;
   log(`${att.name} (${name}): площадная атака! Задеты: ${targets.map(t => t.name).join(", ")}.`, "hit");
   for (const t of targets){
-    let ch = att.accuracy + auraBonusFor(att) - attPen - t.dodge;
+    let ch = att.accuracy + auraBonusFor(att) - attPen - t.dodge + modOf(att, "INT") * 2;
     if (tileAt(t.x,t.y) === T_RG) ch -= 10;
     for (const k in t.statuses) ch -= (t.statuses[k].dodgeMod || 0);
     ch = clamp(ch, 5, 95);
@@ -1125,7 +1175,7 @@ async function resolveAoE(att, center, ability){
       shakeToken(t);
       continue;
     }
-    let dmg = Math.max(1, Math.floor(rnd(att.dmgMin, att.dmgMax) * mult));
+    let dmg = Math.max(1, Math.floor(rnd(att.dmgMin, att.dmgMax) * mult) + modOf(att, "INT"));
     const fin = Math.max(1, dmg - t.armor);
     const wasAlive = t.hp > 0;
     t.hp = Math.max(0, t.hp - fin);
@@ -1162,7 +1212,7 @@ async function useAttackAbility(att, ability, dfn){
   if (kind === "stun")
     return resolveAttack(att, dfn, {accMod: ability.accMod ?? -10, rider:{status:"stun", rounds:1}, label:name});
   if (kind === "attack")
-    return resolveAttack(att, dfn, {accMod: ability.accMod || 0, dmgMult: ability.mult ?? 1, rider: ability.rider || null, label:name, knockback: ability.knockback || 0});
+    return resolveAttack(att, dfn, {accMod: (ability.accMod || 0) + modOf(att, "INT") * 2, dmgMult: ability.mult ?? 1, dmgFlat: modOf(att, "INT"), rider: ability.rider || null, label:name, knockback: ability.knockback || 0});
   return false;
 }
 
@@ -1170,7 +1220,7 @@ async function applyTargeted(att, target, kind, ability){
   const name = ability.name || ABILITIES[kind].name;
   if (!spendResource(att, ability)) return;
   if (kind === "heal"){
-    const amt = ability.value ?? 15;
+    const amt = (ability.value ?? 15) + Math.max(0, modOf(att, "WIS")) * 2;
     const before = target.hp;
     target.hp = Math.min(target.maxHp, target.hp + amt);
     log(`${att.name} (${name}): ${target.name} +${target.hp - before} HP (HP: ${target.hp}).`, "good");
@@ -1188,7 +1238,7 @@ async function applyTargeted(att, target, kind, ability){
     floatText(target.x, target.y, "✦ чисто", "#4ade80", 17);
     burst(target.x, target.y, "✦", "#4ade80", 0.9);
   } else if (kind === "guard"){
-    addStatus(target, "guarded", 1, 0, {dodgeMod: ability.value ?? 20});
+    addStatus(target, "guarded", 1, 0, {dodgeMod: Math.min(45, (ability.value ?? 20) + Math.max(0, modOf(att, "WIS")) * 2)});
     log(`${att.name} (${name}): ${target.name} под прикрытием (-20% по нему).`, "good");
     renderAll();
     floatText(target.x, target.y, "🛡", "#facc15", 20);
@@ -1355,7 +1405,8 @@ const ZONE_NAMES = {fire:"Огненная зона", mud:"Грязь", bless:"�
 function placeZone(att, x, y, ability){
   if (!spendResource(att, ability)) return false;
   const kind = ability.zoneKind || "fire";
-  CELLFX.set(key(x,y), {kind, rounds: ability.rounds || 2, power: ability.value || 3});
+  const pw = (ability.value || 3) + (kind === "fire" ? Math.max(0, modOf(att, "INT")) : 0);
+  CELLFX.set(key(x,y), {kind, rounds: ability.rounds || 2, power: pw});
   log(`${att.name} (${ability.name || "Зона"}): ${ZONE_NAMES[kind] || kind} на (${x}, ${y}) на ${ability.rounds || 2} ход(ов).`, "good");
   burst(x, y, FX_ICONS[kind] || "✦", kind === "fire" ? "#fb923c" : (kind === "mud" ? "#a8a29e" : "#4ade80"), 1.1);
   if (att === S.current) spendAction(att);
@@ -1906,18 +1957,18 @@ function initRulesUI(){
 
 /* ================= Прогноз атаки ================= */
 let pendingForecast = null;
-function abilityAttackOpts(ability){
+function abilityAttackOpts(att, ability){
   if (!ability) return {accMod:0, dmgMult:1, knockback:0, rider:null, label:"атака"};
   const kind = ability.kind, name = ability.name || ABILITIES[kind].name;
   if (kind === "power_attack") return {accMod: ability.accMod ?? -25, dmgMult: ability.mult ?? 1.5, knockback:ability.knockback || 0, rider:null, label:name};
   if (kind === "charge") return {accMod: ability.accMod ?? -10, dmgMult: ability.mult ?? 1.4, knockback:ability.knockback || 0, rider:{status:"weakened", label:"Ослабление"}, label:name};
   if (kind === "venom") return {accMod: ability.accMod ?? 0, dmgMult: ability.mult ?? 1, knockback:ability.knockback || 0, rider:{status:"poison", label:`Яд ${ability.value ?? 3}/ход`}, label:name};
   if (kind === "stun") return {accMod: ability.accMod ?? -10, dmgMult: ability.mult ?? 1, knockback:0, rider:{status:"stun", label:"Оглушение"}, label:name};
-  if (kind === "attack") return {accMod:ability.accMod || 0, dmgMult:ability.mult ?? 1, knockback:ability.knockback || 0, rider:ability.rider || null, label:name};
+  if (kind === "attack") return {accMod:(ability.accMod || 0) + modOf(att, "INT") * 2, dmgMult:ability.mult ?? 1, dmgFlat: modOf(att, "INT"), knockback:ability.knockback || 0, rider:ability.rider || null, label:name};
   return {accMod:0, dmgMult:1, knockback:0, rider:null, label:name};
 }
 function forecastParts(att, dfn, ability){
-  const opts = abilityAttackOpts(ability);
+  const opts = abilityAttackOpts(att, ability);
   const m = attackModifiers(att, dfn);
   const chance = clamp(m.chance + (opts.accMod || 0), 5, 95);
   const parts = [];
@@ -1941,8 +1992,8 @@ function forecastParts(att, dfn, ability){
   const adjFoes = S.units.filter(v => v.hp > 0 && v.side !== dfn.side && v !== att && cheb(v.x,v.y,dfn.x,dfn.y) <= 1).length;
   if (adjFoes >= 1) parts.push(["Окружение цели", "+" + Math.min(20, 10 * adjFoes) + "%"]);
   if (opts.accMod) parts.push([opts.label, (opts.accMod > 0 ? "+" : "") + opts.accMod + "%"]);
-  const rawMin = Math.floor(att.dmgMin * (opts.dmgMult || 1));
-  const rawMax = Math.floor(att.dmgMax * (opts.dmgMult || 1));
+  const rawMin = Math.floor(att.dmgMin * (opts.dmgMult || 1)) + (opts.dmgFlat || 0);
+  const rawMax = Math.floor(att.dmgMax * (opts.dmgMult || 1)) + (opts.dmgFlat || 0);
   const finMin = Math.max(1, rawMin - dfn.armor);
   const finMax = Math.max(1, rawMax - dfn.armor);
   return {ok:m.ok, reason:m.reason, chance, parts, finMin, finMax, crit:att.crit, opts};
@@ -2241,7 +2292,7 @@ function presetOptionsHTML(){
   let html = "", lastGroup = "";
   list.forEach((p, i) => {
     if (p.group !== lastGroup){ if (lastGroup) html += "</optgroup>"; html += `<optgroup label="${p.group}">`; lastGroup = p.group; }
-    html += `<option value="${i}">${escapeHtml(p.name)} [${escapeHtml(p.symbol)}] — HP ${p.maxHp}</option>`;
+    html += `<option value="${i}">${escapeHtml(p.name)} [${escapeHtml(p.symbol)}] — HP ${deriveStats(p).maxHp}</option>`;
   });
   if (lastGroup) html += "</optgroup>";
   html += `<option value="random">🎲 Случайный боец</option>`;
@@ -2415,15 +2466,16 @@ function collectConstructor(){
   return {
     group:"Свои", name, symbol,
     resourceName: document.getElementById("c-resource").value,
-    maxHp: num("c-hp", 50, 10, 200),
-    accuracy: num("c-acc", 65, 30, 95),
+    hpBase: num("c-hpbase", 10, 0, 40),
+    scores: {STR:num("c-str", 10, 3, 20), DEX:num("c-dex", 10, 3, 20), CON:num("c-con", 10, 3, 20), INT:num("c-int", 10, 3, 20), WIS:num("c-wis", 10, 3, 20), CHA:num("c-cha", 10, 3, 20)},
+    accuracy: num("c-acc", 65, 40, 85),
     dmgMin: dmin, dmgMax: dmax,
     armor: num("c-armor", 0, 0, 10),
-    dodge: num("c-dodge", 5, 0, 50),
-    crit: num("c-crit", 10, 0, 60),
+    dodge: num("c-dodge", 5, 0, 35),
+    crit: num("c-crit", 10, 0, 40),
     critMult: 1.5,
     move: num("c-move", 4, 1, 10),
-    init: num("c-init", 5, 1, 10),
+    init: num("c-init", 5, 0, 10),
     range: num("c-range", 1, 1, 12),
     minRange: num("c-minrange", 0, 0, 4),
     lore: "",
@@ -2432,14 +2484,19 @@ function collectConstructor(){
 }
 function renderConstructorPreview(){
   const p = collectConstructor();
+  const ds = deriveStats(p);
+  const fmtScore = (label, v) => { const mm = Math.floor(((v || 10) - 10) / 2); return [label, `${v || 10} (${mm >= 0 ? "+" : ""}${mm})`]; };
   const rangeTxt = p.range <= 1 ? "мили (вплотную)" : `дальняя, до ${p.range}${p.minRange ? ` (штраф вплотную < ${p.minRange})` : ""}`;
   const stats = [
-    ["Здоровье", p.maxHp], ["Точность", p.accuracy + "%"],
-    ["Урон", `${p.dmgMin}–${p.dmgMax}`], ["Броня", p.armor],
-    ["Уклонение", p.dodge + "%"], ["Крит", `${p.crit}% ×${p.critMult}`],
-    ["Ход (MP)", p.move], ["Инициатива", p.init],
+    ["Здоровье", ds.maxHp], ["Точность", ds.accuracy + "%"],
+    ["Урон", `${ds.dmgMin}–${ds.dmgMax}`], ["Броня", p.armor],
+    ["Уклонение", ds.dodge + "%"], ["Крит", `${ds.crit}% ×${p.critMult}`],
+    ["Ход (MP)", p.move], ["Инициатива", ds.init],
     ["Дальность", rangeTxt],
     ["Ресурс", resourceIconFor(p.resourceName) + " " + p.resourceName],
+    fmtScore("Сила", p.scores && p.scores.STR), fmtScore("Ловкость", p.scores && p.scores.DEX),
+    fmtScore("Телосложение", p.scores && p.scores.CON), fmtScore("Интеллект", p.scores && p.scores.INT),
+    fmtScore("Мудрость", p.scores && p.scores.WIS), fmtScore("Харизма", p.scores && p.scores.CHA),
   ];
   const abs = p.abilities.length
     ? p.abilities.map(a => `<div class="abcard"><b>${escapeHtml(a.name || ABILITIES[a.kind].name)}</b><span class="abkind">${KIND_TAGS[a.kind] || ""}${abilityCost(a) > 0 ? " · " + abilityCost(a) + " " + resourceIconFor(p.resourceName) : ""}${(a.cd ?? DEFAULT_CDS[a.kind] ?? 0) > 0 ? " · КД " + (a.cd ?? DEFAULT_CDS[a.kind]) : ""}${a.once ? " · 1 раз за бой" : ""}</span><p>${escapeHtml(abilityDetailText(a))}</p></div>`).join("")
@@ -2496,10 +2553,12 @@ function randomizeConstructor(){
   const nm = names[rnd(0, names.length - 1)];
   set("c-name", nm);
   set("c-symbol", nm[0]);
-  set("c-hp", rnd(30, 90)); set("c-acc", rnd(55, 85));
+  set("c-hpbase", rnd(0, 30)); set("c-acc", rnd(55, 78));
+  set("c-str", rnd(8, 18)); set("c-dex", rnd(8, 18)); set("c-con", rnd(8, 18));
+  set("c-int", rnd(8, 18)); set("c-wis", rnd(8, 18)); set("c-cha", rnd(8, 18));
   const dmin = rnd(4, 12); set("c-dmin", dmin); set("c-dmax", dmin + rnd(2, 10));
-  set("c-armor", rnd(0, 5)); set("c-dodge", rnd(0, 30)); set("c-crit", rnd(5, 30));
-  set("c-move", rnd(3, 7)); set("c-init", rnd(2, 9));
+  set("c-armor", rnd(0, 5)); set("c-dodge", rnd(0, 20)); set("c-crit", rnd(0, 25));
+  set("c-move", rnd(3, 7)); set("c-init", rnd(1, 6));
   const ranged = Math.random() < 0.5;
   set("c-range", ranged ? rnd(4, 9) : 1);
   set("c-minrange", ranged ? rnd(1, 3) : 0);
@@ -2522,10 +2581,13 @@ function fillConstructorFromPreset(){
   if (!p) return;
   const set = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
   set("c-name", p.name); set("c-symbol", p.symbol);
-  set("c-hp", p.maxHp); set("c-acc", p.accuracy);
+  set("c-hpbase", p.hpBase ?? Math.max(0, (p.maxHp || 42) - 32)); set("c-acc", p.accuracy);
   set("c-dmin", p.dmgMin); set("c-dmax", p.dmgMax);
   set("c-armor", p.armor); set("c-dodge", p.dodge); set("c-crit", p.crit);
   set("c-move", p.move); set("c-init", p.init); set("c-range", p.range);
+  const sc = p.scores || {};
+  set("c-str", sc.STR || 10); set("c-dex", sc.DEX || 10); set("c-con", sc.CON || 10);
+  set("c-int", sc.INT || 10); set("c-wis", sc.WIS || 10); set("c-cha", sc.CHA || 10);
   set("c-minrange", p.minRange);
   set("c-resource", resourceNameFor(p));
   document.querySelectorAll("#c-abilities .abchk").forEach(c => { c.checked = false; c.dispatchEvent(new Event("change")); });
@@ -2579,8 +2641,20 @@ function initConstructor(){
     if (pbox) pbox.hidden = !chk.checked;
     renderConstructorPreview();
   });
-  $("constructorScr").addEventListener("input", () => renderConstructorPreview());
+  const updMods = () => {
+    for (const k of ["str","dex","con","int","wis","cha"]){
+      const inp = document.getElementById("c-" + k);
+      const lab = document.getElementById("c-" + k + "-mod");
+      if (inp && lab){
+        const v = parseInt(inp.value, 10) || 10;
+        const mm = Math.floor((v - 10) / 2);
+        lab.textContent = `(${mm >= 0 ? "+" : ""}${mm})`;
+      }
+    }
+  };
+  $("constructorScr").addEventListener("input", () => { updMods(); renderConstructorPreview(); });
   initMainTabs();
+  updMods();
   renderConstructorPreview();
 }
 function builderHTML(prefix){
@@ -2863,12 +2937,13 @@ renderLineups();
 const CODEX_GROUPS = ["Все","Фэнтези","Киберпанк","Свои"];
 let codexFilter = "Все", codexQuery = "";
 function codexCardHTML(p, i){
+  const ds = deriveStats(p);
   const rangeTxt = p.range <= 1 ? "мили" : `дальность ${p.range}`;
   const abs = (p.abilities || []).map(a => escapeHtml(a.name || ABILITIES[a.kind].name)).join(", ") || "без способностей";
   return `<div class="ccard" data-idx="${i}">
     <div><span class="sym n">${escapeHtml(p.symbol)}</span><span class="nm">${escapeHtml(p.name)}</span></div>
     <div class="grp">${escapeHtml(p.group || "")}</div>
-    <div class="quick">HP ${p.maxHp} · урон ${p.dmgMin}–${p.dmgMax} · ${rangeTxt}<br>${abs}</div>
+    <div class="quick">HP ${ds.maxHp} · урон ${ds.dmgMin}–${ds.dmgMax} · ${rangeTxt}<br>${abs}</div>
   </div>`;
 }
 function renderMechanics(){
@@ -2919,13 +2994,18 @@ function openFighterDetail(idx){
     (p.range > 1
       ? "Боец дальнего боя, собранный игроком. Держит дистанцию и укрытия."
       : "Боец ближнего боя, собранный игроком. Сближайтесь и атакуйте вплотную.");
+  const ds = deriveStats(p);
+  const fmtScore = (label, v) => { const mm = Math.floor(((v || 10) - 10) / 2); return [label, `${v || 10} (${mm >= 0 ? "+" : ""}${mm})`]; };
   const stats = [
-    ["Здоровье", p.maxHp], ["Точность", p.accuracy + "%"],
-    ["Урон", `${p.dmgMin}–${p.dmgMax}`], ["Броня", p.armor],
-    ["Уклонение", p.dodge + "%"], ["Крит", `${p.crit}% ×${p.critMult}`],
-    ["Ход (MP)", p.move], ["Инициатива", p.init],
+    ["Здоровье", ds.maxHp], ["Точность", ds.accuracy + "%"],
+    ["Урон", `${ds.dmgMin}–${ds.dmgMax}`], ["Броня", p.armor],
+    ["Уклонение", ds.dodge + "%"], ["Крит", `${ds.crit}% ×${p.critMult}`],
+    ["Ход (MP)", p.move], ["Инициатива", ds.init],
     ["Дальность", rangeTxt],
     ["Ресурс", resourceIconFor(resourceNameFor(p)) + " " + resourceNameFor(p) + ", пул 100/140/230 по уровням"],
+    fmtScore("Сила", p.scores && p.scores.STR), fmtScore("Ловкость", p.scores && p.scores.DEX),
+    fmtScore("Телосложение", p.scores && p.scores.CON), fmtScore("Интеллект", p.scores && p.scores.INT),
+    fmtScore("Мудрость", p.scores && p.scores.WIS), fmtScore("Харизма", p.scores && p.scores.CHA),
     ...(p.tier2Abilities || p.tier3Abilities ? [["Уровни", "⭐ 1 база без модификаторов · ⭐⭐ 2 ≈ нескольким T1 · ⭐⭐⭐ 3 босс"]] : []),
     ["Группа", p.group || "—"],
   ];
@@ -3182,8 +3262,8 @@ const AI_EXAMPLES = [
   "Берсерк: огромный урон в упор, но часто промахивается; самоусиление ярости",
 ];
 const AI_SYSTEM_PROMPT = `Ты — генератор персонажей для тактической арены (бойцы ходят по сетке, играют командами до 4 человек). Верни ТОЛЬКО JSON-объект персонажа, без пояснений, по схеме:
-{"name":"Имя","symbol":"1 символ","lore":"1-2 предложения по-русски","maxHp":42,"accuracy":65,"dmgMin":5,"dmgMax":9,"armor":1,"dodge":10,"crit":10,"critMult":1.5,"move":5,"init":6,"range":5,"minRange":1,"resourceName":"Мана","resourceMax":100,"abilities":[...]}
-Диапазоны полей: maxHp 20-120, accuracy 45-85, dmgMin 3-20, dmgMax 4-25 (не меньше dmgMin), armor 0-6, dodge 0-35, crit 0-40, critMult 1.2-2.5, move 3-7, init 1-10, range 1-10 (1 = мили вплотную), minRange 0-4 (только если range>1).
+{"name":"Имя","symbol":"1 эмодзи или символ","lore":"1-2 предложения по-русски","hpBase":10,"scores":{"STR":12,"DEX":14,"CON":12,"INT":10,"WIS":11,"CHA":13},"accuracy":68,"dmgMin":5,"dmgMax":9,"armor":1,"dodge":10,"crit":12,"critMult":1.5,"move":5,"init":5,"range":5,"minRange":1,"resourceName":"Мана","abilities":[...]}
+Диапазоны полей: hpBase 0-35, каждое значение scores 3-20 (обычно 8-18, у профильных до 20), accuracy (база оружия) 50-80, dmgMin 3-20, dmgMax 4-25 (не меньше dmgMin), armor 0-6, dodge (база) 0-30, crit (база) 0-35, critMult 1.2-2.5, move 3-7, init (база) 0-8, range 1-10 (1 = мили вплотную), minRange 0-4 (только если range>1). Производные характеристики движок посчитает сам: HP от hpBase и Телосложения, точность и урон — от Силы (мили) или Ловкости (дальний бой), пул ресурса — от Интеллекта и Телосложения.
 Способности — массив до 3 объектов {"kind":"...","name":"Русское название", ...параметры}. kinds:
 - "power_attack": сильная атака (параметры можно опустить).
 - "charge": таранная атака вплотную, ослабляет и отбрасывает цель.
@@ -3200,7 +3280,7 @@ const AI_SYSTEM_PROMPT = `Ты — генератор персонажей дл�
 - "venom": {"value":2..4} атака с ядом на 3 хода.
 - "stun": атака с оглушением цели на ход.
 - "aura": {"affects":"ally" или "enemy", "value":5..15} пассив: союзники рядом точнее / враги рядом хуже попадают (радиус 2).
-Баланс: суммарная мощь — как у обычных бойцов (HP 35-75, средний урон 8-14). Ресурс: resourceName — имя пула в стиле персонажа (Мана, Энергия, Стойкость, Токсин, Дух, Фокус), resourceMax обычно 100; способности тратят ресурс (лечение ~30, AoE ~40, выпады ~20, обычная атака бесплатна), ресурс восстанавливается в начале своего хода (+30/45/70 по уровням 1/2/3) Способности имеют cd — перезарядку в своих ходах (мощные 2-3, простые 1-2): указывай поле "cd" в объекте способности. Сильнейшие приёмы помечай once:true (одноразовые за бой). Сильные эффекты компенсируй слабостями (низкое HP, маленький урон, отрицательный accMod, маленький радиус). Не делай одновременно maxHp>90 и большой урон. Имена, названия способностей и лор — по-русски, в стиле запроса. Верни только JSON.`;
+Баланс: суммарная мощь — как у обычных бойцов (здоровье 30-80, средний урон 8-14). Ресурс: resourceName — имя пула в стиле персонажа (Мана, Энергия, Стойкость, Токсин, Дух, Фокус); способности тратят ресурс (лечение ~30, AoE ~40, выпады ~20, обычная атака бесплатна), ресурс восстанавливается в начале своего хода (+30/45/70 по уровням 1/2/3) Способности имеют cd — перезарядку в своих ходах (мощные 2-3, простые 1-2): указывай поле "cd" в объекте способности. Сильнейшие приёмы помечай once:true (одноразовые за бой). Сильные эффекты компенсируй слабостями (низкое HP, маленький урон, отрицательный accMod, маленький радиус). Не делай одновременно hpBase>30, высокое Телосложение и большой урон. Имена, названия способностей и лор — по-русски, в стиле запроса. Верни только JSON.`;
 
 let aiLastChar = null;
 function loadAISettings(){
@@ -3305,17 +3385,17 @@ function sanitizeCharacter(raw){
   return {
     group:"Свои", name, symbol,
     resourceName: String(raw.resourceName || "Ресурс").slice(0, 14),
-    resourceMax: numI(raw.resourceMax, 100, 50, 150),
     lore: String(raw.lore || "").slice(0, 240),
-    maxHp: numI(raw.maxHp, 50, 20, 150),
-    accuracy: numI(raw.accuracy, 65, 40, 90),
+    hpBase: numI(raw.hpBase, 10, 0, 40),
+    scores: {STR:numI(raw.scores && raw.scores.STR, 10, 3, 20), DEX:numI(raw.scores && raw.scores.DEX, 10, 3, 20), CON:numI(raw.scores && raw.scores.CON, 10, 3, 20), INT:numI(raw.scores && raw.scores.INT, 10, 3, 20), WIS:numI(raw.scores && raw.scores.WIS, 10, 3, 20), CHA:numI(raw.scores && raw.scores.CHA, 10, 3, 20)},
+    accuracy: numI(raw.accuracy, 65, 40, 85),
     dmgMin, dmgMax,
     armor: numI(raw.armor, 0, 0, 8),
-    dodge: numI(raw.dodge, 5, 0, 45),
-    crit: numI(raw.crit, 10, 0, 50),
+    dodge: numI(raw.dodge, 5, 0, 35),
+    crit: numI(raw.crit, 10, 0, 40),
     critMult: numF(raw.critMult, 1.5, 1.2, 2.5),
     move: numI(raw.move, 4, 2, 8),
-    init: numI(raw.init ?? raw.initiative, 5, 1, 10),
+    init: numI(raw.init ?? raw.initiative, 5, 0, 10),
     range: numI(raw.range, 1, 1, 12),
     minRange: numI(raw.minRange, 0, 0, 4),
     abilities,
@@ -3370,11 +3450,12 @@ function refreshPresetSelects(){
 function renderAIResult(p){
   const rangeTxt = p.range <= 1 ? "мили (вплотную)"
     : `дальняя, до ${p.range}${p.minRange ? ` (штраф вплотную < ${p.minRange})` : ""}`;
+  const ds = deriveStats(p);
   const stats = [
-    ["Здоровье", p.maxHp], ["Точность", p.accuracy + "%"],
-    ["Урон", `${p.dmgMin}–${p.dmgMax}`], ["Броня", p.armor],
-    ["Уклонение", p.dodge + "%"], ["Крит", `${p.crit}% ×${p.critMult}`],
-    ["Ход (MP)", p.move], ["Инициатива", p.init], ["Дальность", rangeTxt],
+    ["Здоровье", ds.maxHp], ["Точность", ds.accuracy + "%"],
+    ["Урон", `${ds.dmgMin}–${ds.dmgMax}`], ["Броня", p.armor],
+    ["Уклонение", ds.dodge + "%"], ["Крит", `${ds.crit}% ×${p.critMult}`],
+    ["Ход (MP)", p.move], ["Инициатива", ds.init], ["Дальность", rangeTxt],
   ];
   const abs = p.abilities.length
     ? p.abilities.map(a =>
