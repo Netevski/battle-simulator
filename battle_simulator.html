@@ -46,6 +46,12 @@
                 font-size:14px; margin:2px 0;}
   .ablist input{width:20px; height:20px; margin-top:1px; accent-color:var(--acc2);}
   .ablist small{color:var(--mut); display:block;}
+  .abitem{border-top:1px solid var(--line); padding-top:6px;}
+  .abparams{display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin:2px 0 8px 28px;}
+  .pfl{font-size:12px; color:var(--mut); display:inline-flex; gap:3px; align-items:center; margin:0;}
+  .pf{width:60px; display:inline-block; padding:6px; font-size:14px;}
+  .pft{width:110px;}
+  select.pf{width:auto;}
   .btn{display:inline-flex; align-items:center; justify-content:center; gap:6px;
        min-height:48px; padding:10px 14px; border-radius:12px; border:1px solid var(--line);
        background:var(--panel2); color:var(--txt); font-size:16px; font-weight:600;
@@ -415,7 +421,7 @@ const RESOURCE_BY_NAME = {"Рыцарь":"Стойкость","Маг":"Мана
 const DEFAULT_COSTS = {power_attack:20, charge:20, venom:15, stun:25, attack:20, aoe:40, heal:30, cleanse:15, guard:15, dash:15, evade:10, self_buff:20, blink:25, zone:20, aura:0};
 const RESOURCE_MAX_DEFAULT = 100, RESOURCE_REGEN = 30;
 const DEFAULT_CDS = {power_attack:2, charge:2, venom:2, stun:3, attack:2, aoe:3, heal:2, cleanse:2, guard:2, dash:3, evade:2, self_buff:2, blink:2, zone:2, aura:0};
-const TIER_MULT = {1:{hp:0.75, dmg:0.8, res:70, regen:20}, 2:{hp:1.25, dmg:1.2, res:100, regen:30}, 3:{hp:2.0, dmg:1.7, res:170, regen:50}};
+const TIER_MULT = {1:{hp:1.0, dmg:1.0, res:100, regen:30, actions:1}, 2:{hp:1.7, dmg:1.45, res:140, regen:45, actions:2}, 3:{hp:2.8, dmg:2.1, res:230, regen:70, actions:3}};
 function cdLeft(u, ab){
   if (!u || !u.cooldowns || !ab) return 0;
   const i = u.abilities.indexOf(ab);
@@ -430,7 +436,15 @@ function setCd(u, ab){
 function resourceNameFor(p){ return (p && p.resourceName) || RESOURCE_BY_NAME[p.name] || "Ресурс"; }
 function resourceIconFor(name){ return RESOURCE_ICONS[name] || "✦"; }
 function abilityCost(ab){ return ab && typeof ab.cost === "number" ? ab.cost : (DEFAULT_COSTS[ab.kind] || 0); }
-function canAfford(u, ab){ return (u.resource || 0) >= abilityCost(ab) && cdLeft(u, ab) <= 0; }
+function canAfford(u, ab){
+  if ((u.resource || 0) < abilityCost(ab)) return false;
+  if (cdLeft(u, ab) > 0) return false;
+  if (ab && ab.once && u.usedOnce){
+    const i = u.abilities.indexOf(ab);
+    if (i >= 0 && u.usedOnce[i]) return false;
+  }
+  return true;
+}
 function spendResource(u, ab){
   const c = abilityCost(ab);
   if (c > 0){
@@ -441,6 +455,11 @@ function spendResource(u, ab){
     u.resource -= c;
   }
   setCd(u, ab);
+  if (ab && ab.once){
+    if (!u.usedOnce) u.usedOnce = {};
+    const oi = u.abilities.indexOf(ab);
+    if (oi >= 0) u.usedOnce[oi] = true;
+  }
   return true;
 }
 function applyRegen(u){
@@ -481,12 +500,12 @@ const PRESETS = [
   lore:"Тяжёлая пехота: много здоровья и брони, дробовик отбрасывает на средней дистанции, ремкомплект чинит себя и союзников.",
   abilities:[{kind:"power_attack",name:"Очередь в упор",knockback:1}],
   tier2Abilities:[{kind:"heal",name:"Ремкомплект",value:20}],
-  tier3Abilities:[{kind:"aoe",name:"Шрапнель",radius:1,mult:0.8},{kind:"self_buff",name:"Бронепластины",status:{status:"plating",label:"Бронепластины",rounds:2,dodgeMod:15}}]},
+  tier3Abilities:[{kind:"aoe",name:"Шрапнель",radius:1,mult:0.8,once:true},{kind:"self_buff",name:"Бронепластины",status:{status:"plating",label:"Бронепластины",rounds:2,dodgeMod:15}}]},
  {group:"Киберпанк",name:"Снайпер",symbol:"🎯",maxHp:36,accuracy:80,dmgMin:14,dmgMax:22,armor:0,dodge:5,crit:25,critMult:1.5,move:3,init:5,range:10,minRange:4,
   lore:"Стеклянная пушка: огромный урон и криты с максимальной дистанции, но почти беспомощен, если враг подошёл вплотную.",
   abilities:[{kind:"power_attack",name:"Выстрел по уязвимой точке"}],
   tier2Abilities:[{kind:"dash",name:"Перекат"}],
-  tier3Abilities:[{kind:"attack",name:"Выстрел в голову",accMod:-20,mult:1.6,rider:{status:"stun",label:"Оглушение",rounds:1}}]},
+  tier3Abilities:[{kind:"attack",name:"Выстрел в голову",accMod:-20,mult:1.6,rider:{status:"stun",label:"Оглушение",rounds:1},once:true}]},
  {group:"Киберпанк",name:"Хакер",symbol:"💻",maxHp:38,accuracy:68,dmgMin:6,dmgMax:10,armor:1,dodge:10,crit:10,critMult:1.5,move:4,init:6,range:6,minRange:1,
   lore:"Поддержка и контроль: оглушение, вирус, очищение союзников и глушилка, снижающая точность врагов рядом.",
   abilities:[{kind:"stun",name:"ЭМИ-импульс"}],
@@ -496,7 +515,7 @@ const PRESETS = [
   lore:"Целитель передовой линии: сильное лечение, снятие проклятий и благословение-страж. Главная цель для вражеского фокуса — прикрывайте его.",
   abilities:[{kind:"heal",name:"Исцеление",value:20}],
   tier2Abilities:[{kind:"cleanse",name:"Снятие проклятия"}],
-  tier3Abilities:[{kind:"guard",name:"Благословение",value:25},{kind:"zone",name:"Святая земля",zoneKind:"bless",value:4,rounds:2,range:5}]},
+  tier3Abilities:[{kind:"guard",name:"Благословение",value:25},{kind:"zone",name:"Святая земля",zoneKind:"bless",value:4,rounds:2,range:5,once:true}]},
  {group:"Киберпанк",name:"Медик",symbol:"💉",maxHp:46,accuracy:62,dmgMin:6,dmgMax:11,armor:2,dodge:8,crit:5,critMult:1.5,move:4,init:5,range:5,minRange:1,
   lore:"Полевой медик: нанорой лечат раненых, детокс-паки снимают яд и вирусы, дрон прикрывает союзника. Держится за укрытиями за спинами отряда.",
   abilities:[{kind:"heal",name:"Нанорой",value:22}],
@@ -514,11 +533,11 @@ const MECHANICS = [
  {t:"Способности делятся на типы", d:"Атаки (сильная, таранная, отравление, оглушение) требуют цели в досягаемости. Поддержка (лечение, очищение, стража) применяется тапом по союзнику в радиусе. Площадные атаки бьют всех врагов вокруг выбранной цели. Ауры пассивны: союзники рядом точнее, враги рядом хуже попадают (радиус 2 по Чебышёву)."},
  {t:"Командный бой", d:"Побеждает команда, у которой последним остался хотя бы один боец. Каждый боец управляется отдельно — вручную или ИИ, переключение доступно в любой момент его хода кнопкой «Отдать ИИ»."},
  {t:"Урон и броня", d:"Попавший удар бросает урон из диапазона бойца; крит (отдельный % шанс) умножает его. Затем вычитается броня защитника, минимум 1 урона всегда проходит. Урон по площади бросается отдельно по каждой цели."},
- {t:"Ресурс (мана, энергия и др.)", d:"У каждого бойца свой ресурс со своим именем: у мага — мана, у хакера — энергия, у рыцаря — стойкость. Способности тратят ресурс (лечение ~30, площадная атака ~40, выпады ~20; обычная атака бесплатна). Ресурс восстанавливается в начале собственного хода: +20 на 1 уровне, +30 на 2-м, +50 на 3-м. Если ресурса не хватает, способность недоступна."},
+ {t:"Ресурс (мана, энергия и др.)", d:"У каждого бойца свой ресурс со своим именем: у мага — мана, у хакера — энергия, у рыцаря — стойкость. Способности тратят ресурс (лечение ~30, площадная атака ~40, выпады ~20; обычная атака бесплатна). Ресурс восстанавливается в начале собственного хода: +30 на 1 уровне, +45 на 2-м, +70 на 3-м. Если ресурса не хватает, способность недоступна."},
  {t:"Реакции (атаки возможности)", d:"Если боец уходит вплотную от врага при перемещении (или проходит мимо него), враг получает бесплатную ответную атаку — реакцию. Каждый враг может реагировать раз в раунд. Миганием реакции не вызываются, а вот отступление — ещё как."},
  {t:"Зоны поля", d:"Способности зон меняют клетки на несколько ходов: огонь наносит урон в начале хода стоящего на нём, грязь делает клетку дорогой (3 MP), благословенная земля лечит в начале хода. Зоны действуют на всех — и на своих, и на чужих."},
  {t:"Режимы победы", d:"Помимо полного уничтожения можно выбрать: «Убей капитана» — побеждает тот, кто первым выбьет капитана соперника (первый боец команды, отмечен золотой рамкой); «Удерживай центр» — в конце каждого раунда сторона с большинством бойцов в центре получает очко, первое до 3 побеждает; «По очкам за 6 раундов» — побеждает команда с большим числом живых бойцов, затем с большим суммарным HP."},
- {t:"Перезарядка (CD)", d:"После использования способность уходит на перезарядку: мощные — на 2-3 своих хода, простые — на 1-2. Пока идёт перезарядка, способность недоступна, даже если ресурса хватает. Ауры перезарядки не имеют. Оставшиеся ходы видны на кнопке способности (⏳N)."},
+ {t:"Перезарядка (CD)", d:"После использования способность уходит на перезарядку: мощные — на 2-3 своих хода, простые — на 1-2. Пока идёт перезарядка, способность недоступна, даже если ресурса хватает. Ауры перезарядки не имеют. Оставшиеся ходы видны на кнопке способности (⏳N). Одноразовые способности (помечены «1 раз») после применения недоступны до конца боя. Число действий за ход зависит от уровня бойца: 1-й уровень — 1 действие, 2-й — 2, 3-й — 3."},
 ];
 
 /* ================= Утилиты ================= */
@@ -656,6 +675,7 @@ function mkUnit(p, side, tier = 2){
   delete u.group;
   const tm = TIER_MULT[tier] || TIER_MULT[2];
   u.tier = tier;
+  u.actionsMax = tm.actions || 1;
   u.abilities = clone((p.abilities || [])
     .concat(tier >= 2 ? (p.tier2Abilities || []) : [])
     .concat(tier >= 3 ? (p.tier3Abilities || []) : []));
@@ -668,6 +688,7 @@ function mkUnit(p, side, tier = 2){
   u.resource = u.resourceMax;
   u.resourceName = p.resourceName || resourceNameFor(p);
   u.cooldowns = {};
+  u.usedOnce = {};
   u.statuses = {};
   u.dmgDealt = 0;
   u.x = 0; u.y = 0;
@@ -694,7 +715,7 @@ function statusStr(u){
   if (!ks.length) return "—";
   return ks.map(k => `${u.statuses[k].label || STATUS_NAMES[k] || k}(${u.statuses[k].rounds})`).join(", ");
 }
-function resetUnit(u, pos){ u.hp = u.maxHp; u.resource = u.resourceMax || RESOURCE_MAX_DEFAULT; u.cooldowns = {}; u.statuses = {}; u.dmgDealt = 0; u.x = pos[0]; u.y = pos[1]; }
+function resetUnit(u, pos){ u.hp = u.maxHp; u.resource = u.resourceMax || RESOURCE_MAX_DEFAULT; u.cooldowns = {}; u.usedOnce = {}; u.statuses = {}; u.dmgDealt = 0; u.x = pos[0]; u.y = pos[1]; }
 function foesOf(u){ return S.units.filter(v => v.hp > 0 && v.side !== u.side); }
 function alliesOf(u){ return S.units.filter(v => v.hp > 0 && v.side === u.side); }
 function unitAt(x, y){ return S.units.find(v => v.hp > 0 && v.x === x && v.y === y) || null; }
@@ -952,7 +973,7 @@ async function resolveAttack(att, dfn, opts = {}){
     log(`${att.name} (${label}): промах! (шанс ${chance}%, бросок ${roll})`);
     floatText(dfn.x, dfn.y, "мисс", "#94a3b8", 15);
     shakeToken(dfn);
-    if (att === S.current) S.actionUsed = true;
+    if (att === S.current) spendAction(att);
     return false;
   }
   let dmg = rnd(att.dmgMin, att.dmgMax);
@@ -990,7 +1011,7 @@ async function resolveAttack(att, dfn, opts = {}){
       }
     }
   }
-  if (att === S.current) S.actionUsed = true;
+  if (att === S.current) spendAction(att);
   renderAll();
   return true;
 }
@@ -1037,7 +1058,7 @@ async function resolveAoE(att, center, ability){
     }
     renderAll();
   }
-  if (att === S.current) S.actionUsed = true;
+  if (att === S.current) spendAction(att);
   renderAll();
   return true;
 }
@@ -1048,13 +1069,13 @@ async function useAttackAbility(att, ability, dfn){
   const kind = ability.kind;
   const name = ability.name || ABILITIES[kind].name;
   if (kind === "power_attack")
-    return resolveAttack(att, dfn, {accMod:-25, dmgMult:1.5, label:name, knockback: ability.knockback || 0});
+    return resolveAttack(att, dfn, {accMod: ability.accMod ?? -25, dmgMult: ability.mult ?? 1.5, label:name, knockback: ability.knockback || 0});
   if (kind === "charge")
-    return resolveAttack(att, dfn, {accMod:-10, dmgMult:1.4, rider:{status:"weakened", rounds:1, accMod:20}, label:name, knockback: ability.knockback || 0});
+    return resolveAttack(att, dfn, {accMod: ability.accMod ?? -10, dmgMult: ability.mult ?? 1.4, rider:{status:"weakened", rounds:1, accMod:20}, label:name, knockback: ability.knockback || 0});
   if (kind === "venom")
     return resolveAttack(att, dfn, {rider:{status:"poison", rounds:3, power:ability.value ?? 3}, label:name, knockback: ability.knockback || 0});
   if (kind === "stun")
-    return resolveAttack(att, dfn, {accMod:-10, rider:{status:"stun", rounds:1}, label:name});
+    return resolveAttack(att, dfn, {accMod: ability.accMod ?? -10, rider:{status:"stun", rounds:1}, label:name});
   if (kind === "attack")
     return resolveAttack(att, dfn, {accMod: ability.accMod || 0, dmgMult: ability.mult ?? 1, rider: ability.rider || null, label:name, knockback: ability.knockback || 0});
   return false;
@@ -1087,7 +1108,7 @@ async function applyTargeted(att, target, kind, ability){
     renderAll();
     floatText(target.x, target.y, "🛡", "#facc15", 20);
   }
-  if (att === S.current) S.actionUsed = true;
+  if (att === S.current) spendAction(att);
   renderAll();
 }
 
@@ -1252,7 +1273,7 @@ function placeZone(att, x, y, ability){
   CELLFX.set(key(x,y), {kind, rounds: ability.rounds || 2, power: ability.value || 3});
   log(`${att.name} (${ability.name || "Зона"}): ${ZONE_NAMES[kind] || kind} на (${x}, ${y}) на ${ability.rounds || 2} ход(ов).`, "good");
   burst(x, y, FX_ICONS[kind] || "✦", kind === "fire" ? "#fb923c" : (kind === "mud" ? "#a8a29e" : "#4ade80"), 1.1);
-  if (att === S.current) S.actionUsed = true;
+  if (att === S.current) spendAction(att);
   renderAll();
   return true;
 }
@@ -1265,7 +1286,7 @@ async function manualZonePlace(x, y){
 }
 async function aiZoneStep(unit){
   const ab = unit.abilities.find(a => a.kind === "zone");
-  if (!ab || S.actionUsed || !canAfford(unit, ab)) return false;
+  if (!ab || !hasActions() || !canAfford(unit, ab)) return false;
   const R = ab.range || 5;
   const cells = [];
   for (let x = unit.x - R; x <= unit.x + R; x++){
@@ -1376,7 +1397,7 @@ async function aiTryAttack(unit){
 }
 function statusSeverity(u){ return u.statuses.stun ? 3 : (u.statuses.poison ? 2 : (u.statuses.weakened ? 1 : 0)); }
 async function aiSupportAct(unit){
-  if (S.actionUsed) return false;
+  if (!hasActions()) return false;
   const allies = alliesOf(unit);
   const cl = hasAbility(unit, "cleanse");
   if (cl && canAfford(unit, cl)){
@@ -1429,13 +1450,13 @@ async function aiRetreat(unit){
     renderAll();
     await sleep(380);
   }
-  if (!S.actionUsed && foesOf(unit).length){
+  if (hasActions() && foesOf(unit).length){
     if (await aiTryAttack(unit)) return true;
     const ev = hasAbility(unit, "evade");
-    if (ev && !S.actionUsed && canAfford(unit, ev)){
+    if (ev && hasActions() && canAfford(unit, ev)){
       addStatus(unit, "evade", 1, 0, {dodgeMod: 30});
       log(`${unit.name} (${ev.name || ABILITIES.evade.name}): уходит в уклонение.`);
-      S.actionUsed = true;
+      spendAction(unit);
       renderAll();
       await sleep(350);
     }
@@ -1447,54 +1468,61 @@ async function aiTurn(unit){
   try {
     renderAll();
     const allies = alliesOf(unit);
-    await aiSupportAct(unit);
-    if (!S.actionUsed && S.aiDiff !== "easy" && unit.hp <= unit.maxHp * (S.aiDiff === "hard" ? 0.4 : 0.3)){
-      const adjFoe = foesOf(unit).some(f => cheb(unit.x,unit.y,f.x,f.y) <= 1);
-      if (adjFoe || unit.range <= 1){
-        await aiRetreat(unit);
-        renderAll();
-        return;
+    let retreated = false;
+    for (let cycle = 0; cycle < 5 && hasActions() && unit.hp > 0; cycle++){
+      if (await aiSupportAct(unit)) continue;
+      if (!foesOf(unit).length) break;
+      if (!retreated && S.aiDiff !== "easy" && unit.hp <= unit.maxHp * (S.aiDiff === "hard" ? 0.4 : 0.3)){
+        const adjFoe = foesOf(unit).some(f => cheb(unit.x,unit.y,f.x,f.y) <= 1);
+        if (adjFoe || unit.range <= 1){
+          retreated = true;
+          await aiRetreat(unit);
+          continue;
+        }
+      }
+      S.mp = await aiMove(unit, S.mp);
+      await sleep(300);
+      if (unit.hp <= 0) break;
+      if (!hasActions()) break;
+      if (await aiSupportAct(unit)) continue;
+      await aiBlinkStep(unit);
+      if (await aiSupportAct(unit)) continue;
+      await aiZoneStep(unit);
+      if (!hasActions()) break;
+      if (await aiTryAttack(unit)) continue;
+      const dash = hasAbility(unit, "dash");
+      if (dash && canAfford(unit, dash)){
+        log(`${unit.name} (${dash.name || ABILITIES.dash.name}): бросается вперёд.`);
+        useDashAbility(unit, dash);
+        await sleep(300);
+        continue;
+      }
+      break;
+    }
+    if (unit.hp > 0 && hasActions()){
+      const gd = hasAbility(unit, "guard");
+      if (gd && canAfford(unit, gd)){
+        const foes = foesOf(unit);
+        const cands = allies.filter(a => a !== unit && !a.statuses.guarded && rangeOk(unit, a, "guard"));
+        const threatened = cands.filter(a => foes.some(f => cheb(f.x,f.y,a.x,a.y) <= 2));
+        const pool = threatened.length ? threatened : cands;
+        const t = pool.sort((x,y) => x.hp/x.maxHp - y.hp/y.maxHp)[0];
+        if (t && (t.hp / t.maxHp < 0.85 || threatened.includes(t))){
+          await applyTargeted(unit, t, "guard", gd);
+          renderAll();
+          await sleep(400);
+        }
       }
     }
-    S.mp = await aiMove(unit, S.mp);
-    await sleep(380);
-    if (unit.hp <= 0){ renderAll(); return; }
-    if (S.actionUsed || !foesOf(unit).length){ renderAll(); return; }
-    if (await aiSupportAct(unit)){ renderAll(); return; }
-    await aiBlinkStep(unit);
-    if (await aiSupportAct(unit)){ renderAll(); return; }
-    await aiZoneStep(unit);
-    if (S.actionUsed){ renderAll(); return; }
-    if (await aiTryAttack(unit)){ renderAll(); return; }
-    const dash = hasAbility(unit, "dash");
-    if (dash && canAfford(unit, dash)){
-      log(`${unit.name} (${dash.name || ABILITIES.dash.name}): бросается вперёд.`);
-      S.mp = await aiMove(unit, S.mp + unit.move);
-      await sleep(380);
-      if (await aiSupportAct(unit)){ renderAll(); return; }
-      if (await aiTryAttack(unit)){ renderAll(); return; }
-    }
-    const gd = hasAbility(unit, "guard");
-    if (gd && !S.actionUsed && canAfford(unit, gd)){
-      const foes = foesOf(unit);
-      const cands = allies.filter(a => a !== unit && !a.statuses.guarded && rangeOk(unit, a, "guard"));
-      const threatened = cands.filter(a => foes.some(f => cheb(f.x,f.y,a.x,a.y) <= 2));
-      const pool = threatened.length ? threatened : cands;
-      const t = pool.sort((x,y) => x.hp/x.maxHp - y.hp/y.maxHp)[0];
-      if (t && (t.hp / t.maxHp < 0.85 || threatened.includes(t))){
-        await applyTargeted(unit, t, "guard", gd);
+    if (unit.hp > 0 && hasActions()){
+      const ev = hasAbility(unit, "evade");
+      if (ev && canAfford(unit, ev)){
+        addStatus(unit, "evade", 1, 0, {dodgeMod: 30});
+        log(`${unit.name} (${ev.name || ABILITIES.evade.name}): уходит в уклонение.`);
+        spendAction(unit);
         renderAll();
-        await sleep(400);
-        return;
+        await sleep(380);
       }
-    }
-    const ev = hasAbility(unit, "evade");
-    if (ev && !S.actionUsed && canAfford(unit, ev)){
-      addStatus(unit, "evade", 1, 0, {dodgeMod: 30});
-      log(`${unit.name} (${ev.name || ABILITIES.evade.name}): уходит в уклонение.`);
-      S.actionUsed = true;
-      renderAll();
-      await sleep(380);
     }
   } finally {
     S.busy = false;
@@ -1505,7 +1533,7 @@ async function aiTurn(unit){
 /* ================= Состояние игры ================= */
 const S = {
   units: [], current: null, foe: null,
-  mp: 0, actionUsed: false, moveMode: false, busy: false, over: false,
+  mp: 0, actionsLeft: 0, moveMode: false, busy: false, over: false,
   targetMode: null, targetAbility: null, aoeCenter: null,
   manualResolve: null, round: 0, blinkUsed: false,
   winMode: "elim", friendlyFire: true, aiDiff: "normal",
@@ -1515,7 +1543,7 @@ function endManual(v){
   if (S.manualResolve){ const r = S.manualResolve; S.manualResolve = null; r(v); }
 }
 function maybeAutoEnd(){
-  if (S.current && S.current.control === "player" && S.actionUsed && S.mp <= 0){
+  if (S.current && S.current.control === "player" && !hasActions() && S.mp <= 0){
     setTimeout(() => endManual(), 350);
   }
 }
@@ -1569,7 +1597,7 @@ function renderBoard(){
     }
   }
   const enemyOk = new Set();
-  if (manual && !S.actionUsed && !S.targetMode){
+  if (manual && hasActions() && !S.targetMode){
     for (const f of foesOf(S.current)) if (attackModifiers(S.current, f).ok) enemyOk.add(key(f.x,f.y));
   }
   const aoeEnemies = new Set();
@@ -1677,7 +1705,7 @@ function renderControls(){
     return;
   }
   const bt = bestTarget(S.current);
-  btnAttack.disabled = S.actionUsed || !bt;
+  btnAttack.disabled = !hasActions() || !bt;
   btnAttack.textContent = bt
     ? `⚔ Атака: ${bt.name} (${attackModifiers(S.current, bt).chance}%)`
     : "⚔ Атака";
@@ -1686,6 +1714,7 @@ function renderControls(){
   btnMove.textContent = S.moveMode && !S.targetMode ? `Ходим (${S.mp} MP)` : `Переместиться (${S.mp} MP)`;
   btnAI.disabled = false;
   btnEnd.disabled = false;
+  btnEnd.textContent = `Конец хода · действий: ${S.actionsLeft || 0}`;
   const passives = [];
   for (const ab of S.current.abilities){
     if (ab.kind === "blink" && S.blinkUsed) continue;
@@ -1693,12 +1722,12 @@ function renderControls(){
       passives.push(`🔮 ${ab.name}: ${abilityDesc(ab)}`);
       continue;
     }
-    if (S.actionUsed) continue;
+    if (!hasActions()) continue;
     const b = document.createElement("button");
     b.className = "btn" + (S.targetMode && S.targetAbility === ab ? " tgtactive" : "");
     const cst = abilityCost(ab);
     const cdl = cdLeft(S.current, ab);
-    b.textContent = (ab.name || ABILITIES[ab.kind].name) + (cst > 0 ? ` · ${cst} ${resourceIconFor(S.current.resourceName)}` : "") + (cdl > 0 ? ` ⏳${cdl}` : "");
+    b.textContent = (ab.name || ABILITIES[ab.kind].name) + (cst > 0 ? ` · ${cst} ${resourceIconFor(S.current.resourceName)}` : "") + (ab.once ? " · 1 раз" : "") + (cdl > 0 ? ` ⏳${cdl}` : "");
     if (!canAfford(S.current, ab)) b.disabled = true;
     b.title = abilityDesc(ab);
     b.onclick = () => manualAbility(ab);
@@ -1795,10 +1824,10 @@ let pendingForecast = null;
 function abilityAttackOpts(ability){
   if (!ability) return {accMod:0, dmgMult:1, knockback:0, rider:null, label:"атака"};
   const kind = ability.kind, name = ability.name || ABILITIES[kind].name;
-  if (kind === "power_attack") return {accMod:-25, dmgMult:1.5, knockback:ability.knockback || 0, rider:null, label:name};
-  if (kind === "charge") return {accMod:-10, dmgMult:1.4, knockback:ability.knockback || 0, rider:{status:"weakened", label:"Ослабление"}, label:name};
-  if (kind === "venom") return {accMod:0, dmgMult:1, knockback:ability.knockback || 0, rider:{status:"poison", label:`Яд ${ability.value ?? 3}/ход`}, label:name};
-  if (kind === "stun") return {accMod:-10, dmgMult:1, knockback:0, rider:{status:"stun", label:"Оглушение"}, label:name};
+  if (kind === "power_attack") return {accMod: ability.accMod ?? -25, dmgMult: ability.mult ?? 1.5, knockback:ability.knockback || 0, rider:null, label:name};
+  if (kind === "charge") return {accMod: ability.accMod ?? -10, dmgMult: ability.mult ?? 1.4, knockback:ability.knockback || 0, rider:{status:"weakened", label:"Ослабление"}, label:name};
+  if (kind === "venom") return {accMod: ability.accMod ?? 0, dmgMult: ability.mult ?? 1, knockback:ability.knockback || 0, rider:{status:"poison", label:`Яд ${ability.value ?? 3}/ход`}, label:name};
+  if (kind === "stun") return {accMod: ability.accMod ?? -10, dmgMult: ability.mult ?? 1, knockback:0, rider:{status:"stun", label:"Оглушение"}, label:name};
   if (kind === "attack") return {accMod:ability.accMod || 0, dmgMult:ability.mult ?? 1, knockback:ability.knockback || 0, rider:ability.rider || null, label:name};
   return {accMod:0, dmgMult:1, knockback:0, rider:null, label:name};
 }
@@ -1866,11 +1895,11 @@ async function confirmForecast(){
 $("fcConfirm").addEventListener("click", confirmForecast);
 $("fcCancel").addEventListener("click", closeForecast);
 function manualAttackTarget(target){
-  if (S.actionUsed) return;
+  if (!hasActions()) return;
   openForecast(null, target);
 }
 function manualAbility(ab){
-  if (S.actionUsed) return;
+  if (!hasActions()) return;
   const u = S.current;
   const kind = ab.kind;
   if (cdLeft(u, ab) > 0){
@@ -1927,15 +1956,12 @@ function manualAbility(ab){
     return;
   }
   if (kind === "dash"){
-    if (!spendResource(u, ab)){ renderAll(); return; }
-    S.mp += u.move;
-    log(`${u.name} (${ab.name || "Рывок"}): +${u.move} MP.`, "good");
-    S.actionUsed = true;
+    useDashAbility(u, ab);
   } else if (kind === "evade"){
     if (!spendResource(u, ab)){ renderAll(); return; }
     addStatus(u, "evade", 1, 0, {dodgeMod: 30});
     log(`${u.name} (${ab.name || "Уклонение"}): уклонение до следующего хода.`, "good");
-    S.actionUsed = true;
+    spendAction(u);
   }
   tutorHook("ability");
   renderAll();
@@ -1966,7 +1992,7 @@ function manualTurn(){
 function sideAlive(side){ return S.units.some(u => u.side === side && u.hp > 0); }
 async function takeTurn(u){
   S.current = u;
-  S.mp = u.move; S.actionUsed = false; S.moveMode = true; S.blinkUsed = false;
+  S.mp = u.move; S.actionsLeft = u.tier || 1; S.moveMode = true; S.blinkUsed = false;
   clearModes();
   log(`\n=== Ход: ${u.name} ===`, "turn");
   const wasAlive = u.hp > 0;
@@ -2151,12 +2177,133 @@ function defaultAbility(kind){
   if (dcd > 0) ab.cd = dcd;
   return ab;
 }
+const AB_PARAM_SPEC = {
+  power_attack:[["accMod","точн. Δ"],["mult","урон ×"],["knockback","отброс"],["cost","цена"],["cd","КД"]],
+  charge:[["accMod","точн. Δ"],["mult","урон ×"],["knockback","отброс"],["cost","цена"],["cd","КД"]],
+  venom:[["value","яд/ход"],["knockback","отброс"],["cost","цена"],["cd","КД"]],
+  stun:[["accMod","точн. Δ"],["cost","цена"],["cd","КД"]],
+  attack:[["accMod","точн. Δ"],["mult","урон ×"],["knockback","отброс"],["cost","цена"],["cd","КД"],["riderStatus","статус","text"],["riderLabel","метка","text"],["riderRounds","ходы"],["riderPower","урон/ход"],["riderAcc","точн.носит."],["riderDodge","укл.носит."]],
+  aoe:[["radius","радиус"],["mult","урон ×"],["cost","цена"],["cd","КД"]],
+  heal:[["value","лечение"],["cost","цена"],["cd","КД"]],
+  cleanse:[["cost","цена"],["cd","КД"]],
+  guard:[["value","защита −%"],["cost","цена"],["cd","КД"]],
+  dash:[["cost","цена"],["cd","КД"]],
+  evade:[["cost","цена"],["cd","КД"]],
+  self_buff:[["statusName","статус","text"],["statusLabel","метка","text"],["rounds","ходы"],["accMod","точн. Δ"],["dodgeMod","уклонение +"],["cost","цена"],["cd","КД"]],
+  blink:[["range","радиус"],["cost","цена"],["cd","КД"]],
+  zone:[["value","сила"],["rounds","ходы"],["range","радиус"],["cost","цена"],["cd","КД"]],
+  aura:[["value","сила"]],
+};
+const AB_PARAM_DEFAULTS = {
+  power_attack:{accMod:-25, mult:1.5, knockback:0, cost:20, cd:2},
+  charge:{accMod:-10, mult:1.4, knockback:1, cost:20, cd:2},
+  venom:{value:3, knockback:0, cost:15, cd:2},
+  stun:{accMod:-10, cost:25, cd:3},
+  attack:{accMod:0, mult:1, knockback:0, cost:20, cd:2, riderStatus:"", riderLabel:"", riderRounds:2, riderPower:0, riderAcc:10, riderDodge:0},
+  aoe:{radius:1, mult:1, cost:40, cd:3},
+  heal:{value:15, cost:30, cd:2},
+  cleanse:{cost:15, cd:2},
+  guard:{value:20, cost:15, cd:2},
+  dash:{cost:15, cd:3},
+  evade:{cost:10, cd:2},
+  self_buff:{statusName:"focus", statusLabel:"Фокус", rounds:2, accMod:-10, dodgeMod:0, cost:20, cd:2},
+  blink:{range:3, cost:25, cd:2},
+  zone:{value:3, rounds:2, range:5, cost:20, cd:2},
+  aura:{value:8},
+};
+function abilityParamsHTML(kind){
+  const dflt = AB_PARAM_DEFAULTS[kind] || {};
+  let inner = "";
+  for (const [f, label, type] of (AB_PARAM_SPEC[kind] || [])){
+    const v = dflt[f] ?? "";
+    if (type === "text") inner += `<label class="pfl">${label} <input type="text" class="pf pft" data-f="${f}" value="${escapeHtml(String(v))}" maxlength="20"></label>`;
+    else inner += `<label class="pfl">${label} <input type="number" class="pf" data-f="${f}" value="${v}"></label>`;
+  }
+  if (kind === "zone") inner += `<label class="pfl">зона <select class="pf" data-f="zoneKind"><option value="fire">🔥 огонь</option><option value="mud">🟤 грязь</option><option value="bless">✚ благословение</option></select></label>`;
+  if (kind === "aura") inner += `<label class="pfl">цель <select class="pf" data-f="affects"><option value="ally">союзникам</option><option value="enemy">врагам</option></select></label>`;
+  if (kind !== "aura") inner += `<label class="pfl"><input type="checkbox" class="pf" data-f="once"> 1 раз за бой</label>`;
+  return `<div class="abparams" data-kind="${kind}" hidden>${inner}</div>`;
+}
+function readAbilityParams(prefix, kind){
+  const ab = defaultAbility(kind);
+  const box = document.querySelector(`#b${prefix}-abilities .abparams[data-kind="${kind}"]`);
+  const getEl = f => box ? box.querySelector(`[data-f="${f}"]`) : null;
+  const num = (f, d) => { const el = getEl(f); const v = el ? parseFloat(el.value) : NaN; return Number.isFinite(v) ? v : d; };
+  const txt = f => { const el = getEl(f); return el ? String(el.value || "").trim() : ""; };
+  const CLAMPS = {cost:[0,80], cd:[0,5], value:[0,60], radius:[0,2], mult:[0.5,2.5], accMod:[-60,40], knockback:[0,2], range:[1,8], rounds:[1,4], dodgeMod:[-20,50]};
+  for (const [f] of (AB_PARAM_SPEC[kind] || [])){
+    if (f.startsWith("rider") || f.startsWith("status")) continue;
+    const cl = CLAMPS[f] || [-9999, 9999];
+    const dflt = (AB_PARAM_DEFAULTS[kind] || {})[f] ?? (defaultAbility(kind)[f] ?? 0);
+    ab[f] = clamp(num(f, dflt), cl[0], cl[1]);
+  }
+  if (kind === "aura"){ const el = getEl("affects"); if (el) ab.affects = el.value === "enemy" ? "enemy" : "ally"; }
+  if (kind === "zone"){ const el = getEl("zoneKind"); if (el) ab.zoneKind = ["fire","mud","bless"].includes(el.value) ? el.value : "fire"; }
+  if (kind === "attack"){
+    const stName = txt("riderStatus");
+    if (stName){
+      const r = sanitizeStatusDef({status:stName, label:txt("riderLabel") || stName, rounds:num("riderRounds", 2), power:num("riderPower", 0), accMod:num("riderAcc", 0), dodgeMod:num("riderDodge", 0)});
+      if (r) ab.rider = r;
+    }
+  }
+  if (kind === "self_buff"){
+    const r = sanitizeStatusDef({status:txt("statusName") || "buff", label:txt("statusLabel") || "Усиление", rounds:num("rounds", 2), power:0, accMod:num("accMod", -10), dodgeMod:num("dodgeMod", 0)});
+    if (r) ab.status = r;
+  }
+  const onceEl = getEl("once");
+  if (onceEl && onceEl.checked) ab.once = true;
+  return ab;
+}
+function fillBuilderFromPreset(prefix){
+  const idx = parseInt(document.getElementById(`b${prefix}-base`).value, 10);
+  const p = allPresets()[idx];
+  if (!p) return;
+  const set = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
+  set(`b${prefix}-name`, p.name);
+  set(`b${prefix}-symbol`, p.symbol);
+  set(`b${prefix}-hp`, p.maxHp); set(`b${prefix}-acc`, p.accuracy);
+  set(`b${prefix}-dmin`, p.dmgMin); set(`b${prefix}-dmax`, p.dmgMax);
+  set(`b${prefix}-armor`, p.armor); set(`b${prefix}-dodge`, p.dodge); set(`b${prefix}-crit`, p.crit);
+  set(`b${prefix}-move`, p.move); set(`b${prefix}-init`, p.init); set(`b${prefix}-range`, p.range);
+  set(`b${prefix}-minrange`, p.minRange);
+  set(`b${prefix}-resource`, resourceNameFor(p));
+  document.querySelectorAll(`#b${prefix}-abilities .abchk`).forEach(c => { c.checked = false; c.dispatchEvent(new Event("change")); });
+  const all = (p.abilities || []).concat(p.tier2Abilities || [], p.tier3Abilities || []);
+  for (const ab of all.slice(0, 4)){
+    const chk = document.querySelector(`#b${prefix}-abilities .abchk[value="${ab.kind}"]`);
+    if (!chk || chk.checked) continue;
+    chk.checked = true;
+    chk.dispatchEvent(new Event("change"));
+    const box = document.querySelector(`#b${prefix}-abilities .abparams[data-kind="${ab.kind}"]`);
+    if (!box) continue;
+    const setF = (f, v) => { const el = box.querySelector(`[data-f="${f}"]`); if (el && v !== undefined) el.value = v; };
+    if (ab.cost !== undefined) setF("cost", ab.cost);
+    if (ab.cd !== undefined) setF("cd", ab.cd);
+    if (ab.value !== undefined) setF("value", ab.value);
+    if (ab.accMod !== undefined) setF("accMod", ab.accMod);
+    if (ab.mult !== undefined) setF("mult", ab.mult);
+    if (ab.knockback !== undefined) setF("knockback", ab.knockback);
+    if (ab.radius !== undefined) setF("radius", ab.radius);
+    if (ab.range !== undefined) setF("range", ab.range);
+    if (ab.rounds !== undefined) setF("rounds", ab.rounds);
+    if (ab.zoneKind) setF("zoneKind", ab.zoneKind);
+    if (ab.affects) setF("affects", ab.affects);
+    if (ab.rider){ setF("riderStatus", ab.rider.status); setF("riderLabel", ab.rider.label || ""); setF("riderRounds", ab.rider.rounds); setF("riderPower", ab.rider.power); setF("riderAcc", ab.rider.accMod); setF("riderDodge", ab.rider.dodgeMod); }
+    if (ab.status){ setF("statusName", ab.status.status); setF("statusLabel", ab.status.label || ""); setF("rounds", ab.status.rounds); setF("accMod", ab.status.accMod); setF("dodgeMod", ab.status.dodgeMod); }
+    const onceEl = box.querySelector(`[data-f="once"]`);
+    if (onceEl) onceEl.checked = !!ab.once;
+  }
+}
 function builderHTML(prefix){
+  const baseOpts = allPresets().map((p, i) => `<option value="${i}">${escapeHtml(p.name)}</option>`).join("");
   const abChecks = AB_KINDS.map(k =>
-    `<label><input type="checkbox" class="abchk" value="${k}">
-       <span><b>${ABILITIES[k].name}</b><small>${ABILITIES[k].desc}</small></span></label>`).join("");
+    `<div class="abitem"><label><input type="checkbox" class="abchk" value="${k}">
+       <span><b>${ABILITIES[k].name}</b><small>${ABILITIES[k].desc}</small></span></label>
+     ${abilityParamsHTML(k)}</div>`).join("");
   return `<details class="builder" id="builder-${prefix}">
     <summary>✏️ Конструктор бойца</summary>
+    <label>Взять за основу</label>
+    <div class="row2"><select id="b${prefix}-base">${baseOpts}</select><button type="button" class="btn mini" id="b${prefix}-loadbase" style="min-height:44px">Загрузить</button></div>
     <label>Имя</label><input type="text" id="b${prefix}-name" value="Воин" maxlength="24">
     <div class="row2">
       <div><label>Символ (1 буква)</label><input type="text" id="b${prefix}-symbol" value="В" maxlength="2"></div>
@@ -2183,7 +2330,7 @@ function builderHTML(prefix){
     <select id="b${prefix}-resource">
       <option>Мана</option><option>Энергия</option><option>Стойкость</option><option>Выносливость</option><option>Токсин</option><option>Дух</option><option>Фокус</option>
     </select>
-    <label>Способности (до 2 активных; ауры — пассивные)</label>
+    <label>Способности (до 4; параметры — под каждой)</label>
     <div class="ablist" id="b${prefix}-abilities">${abChecks}</div>
     <label class="checkrow"><input type="checkbox" id="b${prefix}-save" checked> Сохранить как пресет</label>
   </details>`;
@@ -2224,6 +2371,15 @@ function addSlot(side, presetIdx){
   document.getElementById("preset-" + prefix).addEventListener("change", e => {
     if (e.target.value === "custom") document.getElementById("builder-" + prefix).open = true;
   });
+  card.querySelectorAll(".abchk").forEach(ch => {
+    ch.addEventListener("change", () => {
+      const item = ch.closest(".abitem");
+      const pbox = item ? item.querySelector(".abparams") : null;
+      if (pbox) pbox.hidden = !ch.checked;
+    });
+  });
+  const loadBaseBtn = document.getElementById("b" + prefix + "-loadbase");
+  if (loadBaseBtn) loadBaseBtn.addEventListener("click", () => fillBuilderFromPreset(prefix));
   card.querySelector("[data-del]").addEventListener("click", () => removeSlot(side, prefix));
   updateSideHeads();
 }
@@ -2286,8 +2442,8 @@ function buildFromSlot(prefix, side){
     const abilities = [];
     const checks = document.querySelectorAll(`#b${prefix}-abilities .abchk:checked`);
     for (const c of checks){
-      if (abilities.length >= 3) break;
-      abilities.push(defaultAbility(c.value));
+      if (abilities.length >= 4) break;
+      abilities.push(readAbilityParams(prefix, c.value));
     }
     pdict = {
       group:"Свои", name, symbol, resourceName: document.getElementById(`b${prefix}-resource`).value,
@@ -2506,11 +2662,11 @@ function openFighterDetail(idx){
     ["Уклонение", p.dodge + "%"], ["Крит", `${p.crit}% ×${p.critMult}`],
     ["Ход (MP)", p.move], ["Инициатива", p.init],
     ["Дальность", rangeTxt],
-    ["Ресурс", resourceIconFor(resourceNameFor(p)) + " " + resourceNameFor(p) + ", пул 70/100/170 по уровням"],
-    ...(p.tier2Abilities || p.tier3Abilities ? [["Уровни", "⭐ 1 слабый · ⭐⭐ 2 ≈ нескольким T1 · ⭐⭐⭐ 3 босс"]] : []),
+    ["Ресурс", resourceIconFor(resourceNameFor(p)) + " " + resourceNameFor(p) + ", пул 100/140/230 по уровням"],
+    ...(p.tier2Abilities || p.tier3Abilities ? [["Уровни", "⭐ 1 база без модификаторов · ⭐⭐ 2 ≈ нескольким T1 · ⭐⭐⭐ 3 босс"]] : []),
     ["Группа", p.group || "—"],
   ];
-  const abCard = a => `<div class="abcard"><b>${escapeHtml(a.name || ABILITIES[a.kind].name)}</b><span class="abkind">${KIND_TAGS[a.kind] || ""}${abilityCost(a) > 0 ? " · " + abilityCost(a) + " " + resourceIconFor(resourceNameFor(p)) : ""}${(a.cd ?? DEFAULT_CDS[a.kind] ?? 0) > 0 ? " · КД " + (a.cd ?? DEFAULT_CDS[a.kind]) : ""}</span><p>${escapeHtml(abilityDetailText(a))}</p></div>`;
+  const abCard = a => `<div class="abcard"><b>${escapeHtml(a.name || ABILITIES[a.kind].name)}</b><span class="abkind">${KIND_TAGS[a.kind] || ""}${abilityCost(a) > 0 ? " · " + abilityCost(a) + " " + resourceIconFor(resourceNameFor(p)) : ""}${(a.cd ?? DEFAULT_CDS[a.kind] ?? 0) > 0 ? " · КД " + (a.cd ?? DEFAULT_CDS[a.kind]) : ""}${a.once ? " · 1 раз за бой" : ""}</span><p>${escapeHtml(abilityDetailText(a))}</p></div>`;
   const tierBlock = (label, arr) => (arr && arr.length) ? `<h4 style="margin:14px 0 4px">${label}</h4>` + arr.map(abCard).join("") : "";
   const abs = tierBlock("⭐ Уровень 1 — базовые", p.abilities)
     + tierBlock("⭐⭐ Уровень 2", p.tier2Abilities)
@@ -2673,6 +2829,16 @@ $("codexTabs").addEventListener("click", e => {
 });
 
 /* ================= Новые способности: самоусиление и мигание ================= */
+function hasActions(){ return (S.actionsLeft || 0) > 0; }
+function spendAction(u){ if (u === S.current) S.actionsLeft = Math.max(0, (S.actionsLeft || 0) - 1); }
+function useDashAbility(u, ab){
+  if (!spendResource(u, ab)) return false;
+  S.mp += u.move;
+  log(`${u.name} (${ab.name || ABILITIES.dash.name}): +${u.move} MP.`, "good");
+  spendAction(u);
+  renderAll();
+  return true;
+}
 function applySelfBuff(unit, ability){
   const st = ability.status || {status:"buff", label:"Усиление", rounds:2};
   if (!spendResource(unit, ability)) return false;
@@ -2682,7 +2848,7 @@ function applySelfBuff(unit, ability){
   renderAll();
   floatText(unit.x, unit.y, "✦", "#c4b5fd", 20);
   burst(unit.x, unit.y, "✦", "#c4b5fd", 1);
-  if (unit === S.current) S.actionUsed = true;
+  if (unit === S.current) spendAction(unit);
   return true;
 }
 async function manualBlink(x, y){
@@ -2703,7 +2869,7 @@ async function manualBlink(x, y){
 }
 async function aiBlinkStep(unit){
   const ab = hasAbility(unit, "blink");
-  if (!ab || S.actionUsed || S.blinkUsed) return false;
+  if (!ab || !hasActions() || S.blinkUsed) return false;
   if (!canAfford(unit, ab)) return false;
   const R = ab.range || 3;
   let best = null, bestScore = -1e12;
@@ -2771,7 +2937,7 @@ const AI_SYSTEM_PROMPT = `Ты — генератор персонажей дл�
 - "venom": {"value":2..4} атака с ядом на 3 хода.
 - "stun": атака с оглушением цели на ход.
 - "aura": {"affects":"ally" или "enemy", "value":5..15} пассив: союзники рядом точнее / враги рядом хуже попадают (радиус 2).
-Баланс: суммарная мощь — как у обычных бойцов (HP 35-75, средний урон 8-14). Ресурс: resourceName — имя пула в стиле персонажа (Мана, Энергия, Стойкость, Токсин, Дух, Фокус), resourceMax обычно 100; способности тратят ресурс (лечение ~30, AoE ~40, выпады ~20, обычная атака бесплатна), ресурс восстанавливается в начале своего хода (+20/30/50 по уровням 1/2/3) Способности имеют cd — перезарядку в своих ходах (мощные 2-3, простые 1-2): указывай поле "cd" в объекте способности. Сильные эффекты компенсируй слабостями (низкое HP, маленький урон, отрицательный accMod, маленький радиус). Не делай одновременно maxHp>90 и большой урон. Имена, названия способностей и лор — по-русски, в стиле запроса. Верни только JSON.`;
+Баланс: суммарная мощь — как у обычных бойцов (HP 35-75, средний урон 8-14). Ресурс: resourceName — имя пула в стиле персонажа (Мана, Энергия, Стойкость, Токсин, Дух, Фокус), resourceMax обычно 100; способности тратят ресурс (лечение ~30, AoE ~40, выпады ~20, обычная атака бесплатна), ресурс восстанавливается в начале своего хода (+30/45/70 по уровням 1/2/3) Способности имеют cd — перезарядку в своих ходах (мощные 2-3, простые 1-2): указывай поле "cd" в объекте способности. Сильнейшие приёмы помечай once:true (одноразовые за бой). Сильные эффекты компенсируй слабостями (низкое HP, маленький урон, отрицательный accMod, маленький радиус). Не делай одновременно maxHp>90 и большой урон. Имена, названия способностей и лор — по-русски, в стиле запроса. Верни только JSON.`;
 
 let aiLastChar = null;
 function loadAISettings(){
@@ -2859,6 +3025,7 @@ function sanitizeCharacter(raw){
       ab.range = numI(a.range, 5, 2, 6);
     }
     if (kind !== "aura") ab.cd = numI(a.cd, DEFAULT_CDS[kind] || 0, 0, 5);
+    if (a.once) ab.once = true;
     if (kind === "aoe"){ ab.radius = numI(a.radius, 1, 0, 2); ab.mult = numF(a.mult, 1, 0.5, 2); }
     if (kind === "heal") ab.value = numI(a.value, 15, 1, 40);
     if (kind === "venom") ab.value = numI(a.value, 3, 1, 6);
@@ -2942,7 +3109,7 @@ function renderAIResult(p){
   ];
   const abs = p.abilities.length
     ? p.abilities.map(a =>
-        `<div class="abcard"><b>${escapeHtml(a.name || ABILITIES[a.kind].name)}</b><span class="abkind">${KIND_TAGS[a.kind] || ""}${abilityCost(a) > 0 ? " · " + abilityCost(a) + " " + resourceIconFor(resourceNameFor(p)) : ""}${(a.cd ?? DEFAULT_CDS[a.kind] ?? 0) > 0 ? " · КД " + (a.cd ?? DEFAULT_CDS[a.kind]) : ""}</span><p>${escapeHtml(abilityDetailText(a))}</p></div>`).join("")
+        `<div class="abcard"><b>${escapeHtml(a.name || ABILITIES[a.kind].name)}</b><span class="abkind">${KIND_TAGS[a.kind] || ""}${abilityCost(a) > 0 ? " · " + abilityCost(a) + " " + resourceIconFor(resourceNameFor(p)) : ""}${(a.cd ?? DEFAULT_CDS[a.kind] ?? 0) > 0 ? " · КД " + (a.cd ?? DEFAULT_CDS[a.kind]) : ""}${a.once ? " · 1 раз за бой" : ""}</span><p>${escapeHtml(abilityDetailText(a))}</p></div>`).join("")
     : `<div class="abcard"><p>Без активных способностей.</p></div>`;
   $("aiResult").innerHTML = `
     <h3 class="codexH">🤖 Сгенерировано: ${escapeHtml(p.name)}</h3>
