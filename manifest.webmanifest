@@ -6,7 +6,7 @@
   "start_url": "battle_simulator.html",
   "scope": ".",
   "display": "standalone",
-  "orientation": "portrait-primary",
+  "orientation": "any",
   "background_color": "#161310",
   "theme_color": "#161310",
   "icons": [

@@ -13,112 +13,153 @@
 <title>Симулятор поединков — командные бои на арене</title>
 <style>
   :root{
-    --bg:#161310; --panel:#211c15; --panel2:#2b241a; --line:#574a33;
+    --bg:#161310; --panel:#211c15; --panel2:#2b241a; --panel3:#171410; --line:#574a33;
     --txt:#ede4cf; --mut:#b3a284; --acc:#c9a227; --acc2:#7d9b76;
-    --bad:#cf5a4a; --gold:#e0b62f;
+    --bad:#cf5a4a; --gold:#e0b62f; --blue:#5b83b4; --red:#b0523f; --green:#5d7d46;
     --font-head:Georgia,"Palatino Linotype","Book Antiqua","Times New Roman",serif;
+    --radius:14px;
   }
   *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
   :focus-visible{outline:2px solid var(--gold); outline-offset:1px;}
   body{margin:0; -webkit-text-size-adjust:100%; touch-action:manipulation; color:var(--txt);
        font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
        background:
-         radial-gradient(1100px 550px at 50% -8%, rgba(201,162,39,.08), transparent 70%),
+         radial-gradient(1100px 550px at 50% -8%, rgba(201,162,39,.09), transparent 70%),
          radial-gradient(900px 500px at 85% 110%, rgba(140,80,30,.10), transparent 70%),
          var(--bg);
        background-attachment:fixed;}
   [hidden]{display:none !important;}
-  .wrap{max-width:640px; margin:0 auto; padding:10px 10px calc(24px + env(safe-area-inset-bottom));}
-  h1{font-family:var(--font-head); font-size:19px; margin:8px 0 2px; text-align:center;
+  .hiddenSel{display:none !important;}
+  .wrap{max-width:1180px; margin:0 auto; padding:10px 10px calc(26px + env(safe-area-inset-bottom));}
+  h1{font-family:var(--font-head); font-size:20px; margin:10px 0 2px; text-align:center;
      display:flex; align-items:center; gap:12px; letter-spacing:.05em; text-transform:uppercase;}
   h1::before,h1::after{content:""; flex:1; border-top:3px double var(--line);}
   .sub{text-align:center; color:var(--mut); font-size:13px; font-style:italic;
-       font-family:var(--font-head); margin-bottom:8px;}
-  .maintabs{display:flex; gap:4px; margin:8px 0 12px; border-bottom:2px solid var(--line);}
-  .maintab{flex:1; min-height:46px; padding:10px 4px; background:transparent; border:1px solid transparent;
-           border-bottom:none; border-radius:9px 9px 0 0; color:var(--mut); cursor:pointer;
-           font-family:var(--font-head); font-size:15px; letter-spacing:.04em; touch-action:manipulation;}
+       font-family:var(--font-head); margin-bottom:10px;}
+  .lead{font-size:14px; color:var(--mut); line-height:1.5; margin:2px 2px 10px;}
+  .maintabs{display:flex; gap:6px; margin:6px 0 12px; background:#00000040; border:1px solid var(--line);
+            border-radius:999px; padding:4px; position:sticky; top:6px; z-index:20; backdrop-filter:blur(6px);}
+  .maintab{flex:1; min-height:44px; padding:8px 4px; background:transparent; border:1px solid transparent;
+           border-radius:999px; color:var(--mut); cursor:pointer;
+           font-family:var(--font-head); font-size:15px; letter-spacing:.03em; touch-action:manipulation;}
   .maintab:active{transform:scale(.98);}
   .maintab.sel{background:linear-gradient(180deg,var(--panel2),var(--panel)); color:var(--txt);
                border-color:var(--line); box-shadow:inset 0 -3px 0 var(--gold);}
   .card{background:linear-gradient(180deg,var(--panel2),var(--panel)); border:1px solid var(--line);
-        border-radius:8px; padding:12px; margin-bottom:10px; position:relative;
+        border-radius:var(--radius); padding:14px; margin-bottom:12px; position:relative;
         box-shadow:inset 0 0 0 1px #00000055, 0 2px 10px #0007;}
-  .card h2{font-family:var(--font-head); font-size:14px; margin:0 0 10px; color:#d8b64a;
-           text-transform:uppercase; letter-spacing:.14em; border-bottom:1px solid var(--line); padding-bottom:6px;}
-  label{font-size:11px; color:var(--mut); display:block; margin:10px 0 4px; font-weight:700;
+  .card h2{font-family:var(--font-head); font-size:14px; margin:0 0 6px; color:#d8b64a;
+           text-transform:uppercase; letter-spacing:.13em; border-bottom:1px solid var(--line); padding-bottom:7px;}
+  .card .cardHint{font-size:13px; color:var(--mut); margin:0 0 8px; line-height:1.45;}
+  label{font-size:11px; color:var(--mut); display:block; margin:12px 0 5px; font-weight:700;
         text-transform:uppercase; letter-spacing:.09em;}
   select,input[type=text],input[type=number],textarea{
-    width:100%; padding:11px; font-size:16px; border-radius:6px;
-    border:1px solid var(--line); background:#171410; color:var(--txt);
+    width:100%; padding:12px; font-size:16px; border-radius:10px; min-height:48px;
+    border:1px solid var(--line); background:var(--panel3); color:var(--txt);
     box-shadow:inset 0 2px 4px #0009;
   }
+  textarea{min-height:0;}
   .row2{display:grid; grid-template-columns:1fr 1fr; gap:8px;}
   .row3{display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px;}
-  details{margin-top:8px; border:1px dashed var(--line); border-radius:8px; padding:8px;}
-  details summary{cursor:pointer; font-size:14px; color:var(--acc); font-family:var(--font-head);}
-  .ablist{display:grid; grid-template-columns:1fr; gap:4px; margin-top:6px;}
-  .ablist label{display:flex; gap:8px; align-items:flex-start; color:var(--txt);
-                font-size:14px; margin:2px 0; text-transform:none; letter-spacing:0; font-weight:400;}
-  .ablist input{width:20px; height:20px; margin-top:1px; accent-color:var(--acc2);}
-  .ablist small{color:var(--mut); display:block;}
-  .abitem{border-top:1px solid var(--line); padding-top:6px;}
-  .abparams{display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin:2px 0 8px 28px;}
-  .pfl{font-size:12px; color:var(--mut); display:inline-flex; gap:3px; align-items:center; margin:0;
-       text-transform:none; letter-spacing:0; font-weight:400;}
-  .pf{width:60px; display:inline-block; padding:6px; font-size:14px;}
-  .pft{width:110px;}
-  select.pf{width:auto;}
+  details{margin-top:10px; border:1px dashed var(--line); border-radius:10px; padding:10px 12px; background:#00000033;}
+  details summary{cursor:pointer; font-size:14px; color:var(--acc); font-family:var(--font-head); padding:4px 0;}
   .btn{display:inline-flex; align-items:center; justify-content:center; gap:6px;
-       min-height:48px; padding:10px 14px; border-radius:8px; border:1px solid var(--line);
+       min-height:50px; padding:11px 14px; border-radius:11px; border:1px solid var(--line);
        background:linear-gradient(180deg,#3a3122,#2b241a); color:var(--txt); font-size:16px; font-weight:600;
        font-family:var(--font-head); letter-spacing:.02em; cursor:pointer; touch-action:manipulation; user-select:none;
-       box-shadow:0 2px 0 #000a, inset 0 1px 0 #ffffff14;}
+       box-shadow:0 2px 0 #000a, inset 0 1px 0 #ffffff14; text-align:center;}
   .btn:active{transform:scale(.98);}
   .btn:disabled{opacity:.38; pointer-events:none;}
-  .btn.primary{background:linear-gradient(180deg,#97781f,#6d5516); color:#fff6da; border-color:#b08d2e; width:100%;
+  .btn.primary{background:linear-gradient(180deg,#a17f22,#6d5516); color:#fff6da; border-color:#b08d2e;
                box-shadow:0 4px 18px #0009, inset 0 1px 0 #ffffff30;}
-  .btn.good{background:linear-gradient(180deg,#55663a,#3d5229); border-color:#6b7f4a;}
-  .btn.mini{min-height:40px; padding:6px 10px; font-size:14px;}
+  .btn.good{background:linear-gradient(180deg,#5f7442,#3d5229); border-color:#6b7f4a;}
+  .btn.mini{min-height:42px; padding:7px 11px; font-size:14px;}
   .btn.active{outline:3px solid var(--acc2); outline-offset:-1px;}
   .btn.tgtactive{outline:3px solid var(--gold); outline-offset:-1px;}
   .btnrow{display:flex; flex-wrap:wrap; gap:8px; margin-top:10px;}
   .btnrow .btn{flex:1 1 46%;}
   .btnrow .btn.wide{flex:1 1 100%;}
-  .sidehead{display:flex; align-items:center; justify-content:space-between; margin:4px 2px 6px;}
-  .sidehead b{font-family:var(--font-head); font-size:15px; letter-spacing:.05em;}
-  .slotcard{padding:10px; border-left:4px solid var(--line);}
-  #slots-A .slotcard{border-left-color:#5b83b4;}
-  #slots-B .slotcard{border-left-color:#b0523f;}
-  .slothead{display:flex; align-items:center; justify-content:space-between;}
-  .slothead b{font-family:var(--font-head); letter-spacing:.06em; font-size:13px; text-transform:uppercase;}
-  .delbtn{background:linear-gradient(180deg,#6b2d23,#522219); border:1px solid #7a3a30; color:#f3c1b8; min-height:36px;
-          padding:4px 12px; border-radius:8px; font-size:15px; cursor:pointer;}
-  /* HUD */
-  .sides{display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:6px;}
-  .sidecol{display:flex; flex-direction:column; gap:6px;}
-  .chip{background:linear-gradient(180deg,var(--panel2),var(--panel)); border:1px solid var(--line); border-radius:8px; padding:6px 9px;}
+  .startWrap{position:sticky; bottom:calc(8px + env(safe-area-inset-bottom)); z-index:15; margin-top:14px;}
+  .startWrap .btn.primary{width:100%; min-height:58px; font-size:19px; box-shadow:0 8px 24px #000c, inset 0 1px 0 #ffffff30;}
+  .quickPresetRow{display:flex; gap:8px; flex-wrap:wrap; margin:8px 0 4px;}
+  .quickPresetRow .btn{flex:1 1 150px;}
+  /* ---- Сегменты: игрок/ИИ, уровень ---- */
+  .seg{display:flex; gap:4px; background:#00000055; border:1px solid var(--line); border-radius:11px; padding:4px; margin-top:6px;}
+  .segBtn{flex:1; min-height:44px; border-radius:8px; border:1px solid transparent; background:transparent;
+          color:var(--mut); font-size:14px; font-weight:700; font-family:var(--font-head); cursor:pointer;}
+  .segBtn.sel{background:#4a3d24; border-color:#8a722f; color:#fff3d6; box-shadow:inset 0 -2px 0 var(--gold);}
+  .segBtn:active{transform:scale(.98);}
+  .segLabel{font-size:11px; color:var(--mut); text-transform:uppercase; letter-spacing:.09em; font-weight:700; margin-top:12px;}
+  /* ---- Слоты команд ---- */
+  .teamsGrid{display:grid; grid-template-columns:1fr; gap:4px;}
+  .sidehead{display:flex; align-items:center; justify-content:space-between; margin:10px 2px 8px; gap:8px;}
+  .sidehead b{font-family:var(--font-head); font-size:16px; letter-spacing:.04em;}
+  .sidehead span{color:var(--mut); font-size:13px; white-space:nowrap;}
+  .slotcard{padding:12px; border-left:6px solid var(--line);}
+  #sidePanelA .slotcard{border-left-color:var(--blue);}
+  #sidePanelB .slotcard{border-left-color:var(--red);}
+  .slotTop{display:flex; gap:12px; align-items:center;}
+  .slotSym{width:58px; height:58px; flex:0 0 58px; border-radius:50%; display:flex; align-items:center; justify-content:center;
+           font-size:27px; color:#fff; border:2px solid #0009; box-shadow:inset 0 1px 0 #ffffff33, 0 2px 8px #000a;}
+  #sidePanelA .slotSym{background:radial-gradient(circle at 35% 30%, #4a7396, #2e5fa3 60%, #234a7d);}
+  #sidePanelB .slotSym{background:radial-gradient(circle at 35% 30%, #b65a48, #a33327 60%, #7d2419);}
+  .slotWho{flex:1; min-width:0;}
+  .slotName{font-family:var(--font-head); font-weight:700; font-size:18px; line-height:1.15;}
+  .slotShort{font-size:13px; color:var(--mut); line-height:1.4; margin-top:2px;}
+  .slotDel{flex:0 0 auto; width:42px; height:42px; border-radius:10px; border:1px solid #7a3a30;
+           background:linear-gradient(180deg,#6b2d23,#522219); color:#f3c1b8; font-size:17px; cursor:pointer;}
+  .slotDel:disabled{opacity:.3;}
+  .slotPick{width:100%; margin-top:10px;}
+  .addFighterBtn{width:100%; border-style:dashed;}
+  /* ---- Выбор бойца (пикер) ---- */
+  #pickerOverlay,#codexOverlay,#aiOverlay{position:fixed; inset:0; background:var(--bg); z-index:60;
+                overflow-y:auto; padding:8px 12px 40px;}
+  .pickerInner{max-width:920px; margin:0 auto;}
+  .codexTop{position:sticky; top:0; background:var(--bg); display:flex; align-items:center;
+            gap:8px; padding:8px 0 10px; z-index:2; border-bottom:2px solid var(--line);}
+  .codexTop b{flex:1; text-align:center; font-size:17px; font-family:var(--font-head); letter-spacing:.04em;}
+  .chiprow{display:flex; gap:6px; flex-wrap:wrap; margin:10px 0;}
+  .fchip{padding:9px 13px; border-radius:999px; border:1px solid var(--line); min-height:42px;
+         background:linear-gradient(180deg,var(--panel2),var(--panel)); color:var(--txt); font-size:14px; cursor:pointer;
+         font-family:var(--font-head);}
+  .fchip.sel{background:#6d5516; border-color:var(--gold); color:#fff3d6; font-weight:700;}
+  .fighterGrid{display:grid; grid-template-columns:1fr 1fr; gap:10px;}
+  .fcard{text-align:left; padding:14px 12px; border-radius:var(--radius); border:1px solid var(--line);
+         background:linear-gradient(180deg,var(--panel2),var(--panel)); color:var(--txt); cursor:pointer;
+         display:flex; flex-direction:column; gap:6px; min-height:118px; font-family:inherit;}
+  .fcard:active{transform:scale(.98);}
+  .fcard .fSym{width:46px; height:46px; border-radius:50%; display:flex; align-items:center; justify-content:center;
+               font-size:22px; background:#171410; border:1px solid var(--line);}
+  .fcard .fName{font-family:var(--font-head); font-weight:700; font-size:16px; line-height:1.15;}
+  .fcard .fGrp{font-size:11px; color:var(--mut); text-transform:uppercase; letter-spacing:.08em;}
+  .fcard .fQuick{font-size:12.5px; color:var(--mut); line-height:1.45;}
+  /* ---- HUD ---- */
+  .sides{display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px;}
+  .sidecol{display:flex; flex-direction:column; gap:6px; min-width:0;}
+  .chip{background:linear-gradient(180deg,var(--panel2),var(--panel)); border:1px solid var(--line); border-radius:11px; padding:6px 9px;}
   .chip .nm{font-family:var(--font-head); font-weight:700; font-size:13px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
-  .sym{display:inline-flex; width:19px;height:19px;border-radius:50%;
+  .sym{display:inline-flex; width:20px;height:20px;border-radius:50%;
        align-items:center;justify-content:center;font-size:11px;font-weight:800;
        color:#fff; margin-right:5px; vertical-align:-4px; border:1px solid #0009;
        box-shadow:inset 0 1px 0 #ffffff30;}
   .sym.a{background:#3d6488;} .sym.b{background:#9c4234;} .sym.n{background:#6b5d43;}
   .chip.cur{outline:2px solid var(--gold);}
   .chip.dead{opacity:.42;}
-  .bar{position:relative; height:8px; background:#171410; border-radius:4px; margin:4px 0 2px;
+  .bar{position:relative; height:9px; background:#171410; border-radius:5px; margin:5px 0 2px;
        overflow:hidden; border:1px solid var(--line);}
   .bar>i{position:absolute; left:0; top:0; height:100%; display:block;}
   .bar>.ghost{background:#f3ead2; opacity:.45; transition:width .9s ease .35s;}
   .bar>.fill{background:linear-gradient(90deg,#5d7d46,#7d9b76); transition:width .25s; z-index:1;}
   .bar.low>.fill{background:linear-gradient(90deg,#a03a2c,#cf5a4a);}
-  .chip .meta{font-size:11px; color:var(--mut);}
+  .chip .meta{font-size:11px; color:var(--mut); line-height:1.35;}
   .st{font-size:11px; color:var(--gold); min-height:13px;}
-  .trow{display:flex; align-items:center; gap:8px; margin:4px 0 8px;}
-  #turnBanner{flex:1; text-align:center; font-weight:700; font-size:16px; font-family:var(--font-head); letter-spacing:.03em;}
-  /* Board + FX */
-  .boardWrap{position:relative; width:min(100%,600px); margin:0 auto; border-radius:12px;
-             box-shadow:0 0 0 1px var(--line), 0 0 0 8px #241c11, 0 8px 20px #000a;}
+  .trow{display:flex; align-items:center; gap:8px; margin:2px 0 8px;}
+  #turnBanner{flex:1; text-align:center; font-weight:700; font-size:17px; font-family:var(--font-head); letter-spacing:.03em;
+              background:#00000055; border:1px solid var(--line); border-radius:999px; padding:9px 12px;}
+  /* ---- Поле + FX ---- */
+  .battleLayout{display:grid; grid-template-columns:1fr; gap:12px;}
+  .boardWrap{position:relative; width:min(100%,720px); margin:0 auto; border-radius:14px;
+             box-shadow:0 0 0 1px var(--line), 0 0 0 8px #241c11, 0 8px 20px #000a; background:#241c11;}
   .board{display:grid; grid-template-columns:repeat(14,1fr); gap:2px;}
   #fx{position:absolute; inset:0; pointer-events:none; z-index:6;}
   .floatnum{position:absolute; font-weight:800; text-shadow:0 1px 3px #000c;
@@ -136,7 +177,7 @@
   .blastfx{position:absolute; border-radius:50%; pointer-events:none;
            background:radial-gradient(circle,#fdba74d9 0%,#b45309a6 55%,transparent 72%);}
   .cell{aspect-ratio:1/1; display:flex; align-items:center; justify-content:center;
-        border-radius:4px; font-weight:800; font-size:clamp(13px,4.6vw,21px);
+        border-radius:4px; font-weight:800; font-size:clamp(12px,4.4vw,20px);
         background:#2e281e; color:#8d7f61; position:relative; touch-action:manipulation;
         box-shadow:inset 0 1px 0 #ffffff0d, inset 0 -1px 0 #00000040;}
   .cell.t-wall{background:#100d08; color:#6b5d43; border:1px solid #3a3222;}
@@ -153,8 +194,8 @@
   .cell.fx-mud{background:#3d3830;}
   .cell.fx-bless{background:#2c4a22;}
   .fxico{position:absolute; right:1px; bottom:0; font-size:10px; line-height:1; pointer-events:none;}
-  .tok{width:84%; height:84%; border-radius:50%; display:flex; align-items:center;
-       justify-content:center; color:#fff; font-size:clamp(13px,4.6vw,21px); font-family:var(--font-head);
+  .tok{width:86%; height:86%; border-radius:50%; display:flex; align-items:center;
+       justify-content:center; color:#fff; font-size:clamp(13px,4.6vw,22px); font-family:var(--font-head);
        box-shadow:0 1px 4px #000a, inset 0 1px 0 #ffffff30, inset 0 -2px 3px #0005; position:relative; z-index:5;}
   .tok.moving{z-index:6; filter:drop-shadow(0 3px 6px #000a);}
   .cell.curunit .tok.moving{animation:none;}
@@ -174,73 +215,134 @@
   .bdg.stun{background:#e0b62f;}
   .bdg.guarded{background:#f3ead2;}
   @keyframes bdgPulse{from{transform:scale(.8);}to{transform:scale(1.25);}}
-  .legend{font-size:12px; color:var(--mut); text-align:center; margin:6px 2px 0;}
-  /* Log */
-  #log{background:#171410; border:1px solid var(--line); border-radius:8px;
-       padding:8px 10px; height:24vh; min-height:130px; overflow-y:auto;
+  .legend{font-size:12.5px; color:var(--mut); text-align:center; margin:8px 2px 0; line-height:1.5;}
+  /* ---- Панель действий в бою ---- */
+  .battlePanel .card{margin-bottom:0;}
+  #battleHint{background:#3a3122; border:1px solid #8a722f; color:#fdf3d0; border-radius:11px;
+              padding:10px 12px; font-size:14.5px; line-height:1.45; margin-bottom:10px;}
+  #battleHint:empty{display:none;}
+  .actionGrid{display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:10px;}
+  .actionGrid .btn{min-height:54px;}
+  .abilityBtn{flex-direction:column; align-items:flex-start !important; text-align:left; gap:3px;
+              padding:10px 12px; min-height:64px;}
+  .abilityBtn .abName{font-size:15.5px; line-height:1.2;}
+  .abilityBtn .abSub{font-size:12px; color:var(--mut); font-weight:400; line-height:1.3; font-family:system-ui,sans-serif;}
+  .abilityBtn:disabled .abSub{color:#e8a49a;}
+  #btnEnd{min-height:58px; font-size:17px;}
+  #passives{font-size:12.5px; color:#d8c493; margin-top:8px; text-align:center; line-height:1.45;}
+  #passives:empty{display:none;}
+  /* ---- Лог ---- */
+  #log{background:var(--panel3); border:1px solid var(--line); border-radius:12px;
+       padding:10px 12px; height:210px; overflow-y:auto;
        font-family:"Palatino Linotype",Georgia,serif;
-       font-size:14px; line-height:1.5; margin-top:10px; box-shadow:inset 0 2px 6px #0009;}
+       font-size:14px; line-height:1.5; box-shadow:inset 0 2px 6px #0009;}
   #log .lg-round{color:var(--gold); font-weight:700; margin-top:10px;
                  border-top:3px double var(--line); padding-top:6px; letter-spacing:.04em;}
   #log .lg-turn{color:#cbb98a; font-weight:700; margin-top:4px;}
   #log .lg-hit{color:#eda79d;}
   #log .lg-good{color:#a9c69b;}
   #log .lg-sys{color:var(--mut);}
-  #endBanner{background:linear-gradient(180deg,#33491f,#263618); border:1px solid #7d9b76; border-radius:8px;
-             padding:12px; text-align:center; font-weight:700; font-size:18px; margin-top:10px; font-family:var(--font-head);}
-  .hint{font-size:13px; color:var(--mut); margin-top:8px; line-height:1.45;}
-  .checkrow{display:flex; align-items:center; gap:8px; margin-top:8px; font-size:14px;
-            text-transform:none; letter-spacing:0; font-weight:400;}
-  .checkrow input{width:20px;height:20px; accent-color:var(--acc2);}
-  #passives{font-size:12px; color:#d8c493; margin-top:6px; text-align:center; min-height:14px;}
-  /* Справочник */
-  #codexOverlay,#aiOverlay{position:fixed; inset:0; background:var(--bg); z-index:60;
-                overflow-y:auto; padding:8px 12px 34px;}
-  .codexTop{position:sticky; top:0; background:var(--bg); display:flex; align-items:center;
-            gap:8px; padding:8px 0 10px; z-index:2; border-bottom:2px solid var(--line);}
-  .codexTop b{flex:1; text-align:center; font-size:17px; font-family:var(--font-head); letter-spacing:.04em;}
-  .chiprow{display:flex; gap:6px; flex-wrap:wrap; margin:10px 0;}
-  .fchip{padding:8px 13px; border-radius:999px; border:1px solid var(--line);
-         background:linear-gradient(180deg,var(--panel2),var(--panel)); color:var(--txt); font-size:14px; cursor:pointer;
-         font-family:var(--font-head);}
-  .fchip.sel{background:#6d5516; border-color:var(--gold); color:#fff3d6; font-weight:700;}
-  .codexGrid{display:grid; grid-template-columns:1fr 1fr; gap:8px;}
-  .ccard{background:linear-gradient(180deg,var(--panel2),var(--panel)); border:1px solid var(--line); border-radius:8px;
-         padding:10px; cursor:pointer;}
+  #endBanner{background:linear-gradient(180deg,#33491f,#263618); border:1px solid #7d9b76; border-radius:12px;
+             padding:14px; text-align:center; font-weight:700; font-size:19px; margin-top:12px; font-family:var(--font-head);}
+  .hint{font-size:13px; color:var(--mut); margin-top:8px; line-height:1.5;}
+  .checkrow{display:flex; align-items:center; gap:10px; margin-top:10px; font-size:15px; min-height:44px;
+            text-transform:none; letter-spacing:0; font-weight:400; color:var(--txt);}
+  .checkrow input{width:22px;height:22px; flex:0 0 22px; accent-color:var(--acc2);}
+  /* ---- Конструктор ---- */
+  .consLayout{display:grid; grid-template-columns:1fr; gap:12px;}
+  .consLayout .card{margin-bottom:0;}
+  .previewHero{text-align:center; padding:6px 0 2px;}
+  .previewHero .bigSym{width:64px; height:64px; font-size:30px;}
+  .previewHero h2{border:none; text-transform:none; letter-spacing:0; font-size:20px; color:var(--txt); padding:0; margin:6px 0 2px;}
+  .previewSummary{color:var(--mut); font-size:13.5px; line-height:1.5;}
+  .tplRow{display:flex; gap:7px; flex-wrap:wrap; margin-top:4px;}
+  .tplBtn{flex:1 1 30%; min-height:48px; padding:8px 6px; border-radius:11px; border:1px solid var(--line);
+          background:#171410; color:var(--txt); font-family:var(--font-head); font-size:14px; cursor:pointer;}
+  .tplBtn:active{transform:scale(.98);}
+  .tplBtn small{display:block; color:var(--mut); font-size:11px; font-family:system-ui,sans-serif; margin-top:2px;}
+  .symRow{display:flex; gap:6px; margin-top:6px; flex-wrap:wrap;}
+  .symPick{width:46px; height:46px; border-radius:50%; border:1px solid var(--line); background:#171410;
+           color:var(--txt); font-size:20px; cursor:pointer;}
+  .ablist{display:grid; grid-template-columns:1fr; gap:8px; margin-top:8px;}
+  .abitem{border:1px solid var(--line); border-radius:12px; padding:10px 12px; background:#00000030;}
+  .abitem label{display:flex; gap:10px; align-items:flex-start; color:var(--txt);
+                font-size:14px; margin:0; text-transform:none; letter-spacing:0; font-weight:400; cursor:pointer;}
+  .abitem input[type=checkbox]{width:24px; height:24px; flex:0 0 24px; margin-top:1px; accent-color:var(--acc2);}
+  .abitem small{color:var(--mut); display:block; margin-top:2px; line-height:1.4;}
+  .abparams{display:flex; flex-wrap:wrap; gap:7px; align-items:center; margin:9px 0 2px 34px;
+            background:#171410; border:1px dashed var(--line); border-radius:10px; padding:9px;}
+  .pfl{font-size:12px; color:var(--mut); display:inline-flex; gap:4px; align-items:center; margin:0;
+       text-transform:none; letter-spacing:0; font-weight:400;}
+  .pf{width:64px; display:inline-block; padding:8px; font-size:14px; min-height:40px;}
+  .pft{width:120px;}
+  select.pf{width:auto;}
+  .abCount{font-weight:700; color:#d8b64a;}
+  .abCount.full{color:#f0a08f;}
+  /* ---- Справочник / карточки ---- */
+  .codexGrid{display:grid; grid-template-columns:1fr 1fr; gap:9px;}
+  .ccard{background:linear-gradient(180deg,var(--panel2),var(--panel)); border:1px solid var(--line); border-radius:12px;
+         padding:12px; cursor:pointer;}
   .ccard:active{transform:scale(.98);}
   .ccard .nm{font-family:var(--font-head); font-weight:700; font-size:15px;}
-  .ccard .grp{font-size:11px; color:var(--mut); text-transform:uppercase; letter-spacing:.08em;}
-  .ccard .quick{font-size:12px; color:var(--mut); margin-top:4px; line-height:1.4;}
+  .ccard .grp{font-size:11px; color:var(--mut); text-transform:uppercase; letter-spacing:.08em; margin-top:3px;}
+  .ccard .quick{font-size:12.5px; color:var(--mut); margin-top:5px; line-height:1.5;}
   .codexH{font-family:var(--font-head); font-size:15px; margin:18px 0 8px; color:#d8b64a;
            text-transform:uppercase; letter-spacing:.1em; border-bottom:1px solid var(--line); padding-bottom:4px;}
-  .statgrid{display:grid; grid-template-columns:1fr 1fr; gap:4px 14px; margin:10px 0;}
-  .statgrid div{display:flex; justify-content:space-between; border-bottom:1px dotted var(--line);
-                padding:4px 0; font-size:14px; color:var(--mut);}
-  .statgrid b{color:var(--txt);}
-  .mechanic{background:linear-gradient(180deg,var(--panel2),var(--panel)); border:1px solid var(--line); border-radius:8px;
-            padding:10px; margin-bottom:8px;}
+  .statgrid{display:grid; grid-template-columns:1fr 1fr; gap:4px 16px; margin:10px 0;}
+  .statgrid div{display:flex; justify-content:space-between; gap:10px; border-bottom:1px dotted var(--line);
+                padding:5px 0; font-size:14px; color:var(--mut);}
+  .statgrid b{color:var(--txt); text-align:right;}
+  .fcHero{display:flex; gap:10px; margin:6px 0 2px;}
+  .fcHero>div{flex:1; background:#171410; border:1px solid var(--line); border-radius:11px; padding:9px 10px; text-align:center;}
+  .fcHero .big{font-size:23px; font-weight:800; font-family:var(--font-head); line-height:1.1;}
+  .fcHero .cap{font-size:11px; color:var(--mut); text-transform:uppercase; letter-spacing:.07em; margin-top:2px;}
+  .mechanic{background:linear-gradient(180deg,var(--panel2),var(--panel)); border:1px solid var(--line); border-radius:12px;
+            padding:12px; margin-bottom:8px;}
   .mechanic b{color:var(--gold); font-family:var(--font-head);}
-  .mechanic p{margin:4px 0 0; font-size:14px; color:#ddd2b8; line-height:1.5;}
-  .abcard{background:linear-gradient(180deg,var(--panel2),var(--panel)); border:1px solid var(--line); border-radius:8px;
-          padding:10px; margin-bottom:8px;}
-  .abcard p{margin:5px 0 0; font-size:14px; color:#ddd2b8; line-height:1.5;}
+  .mechanic p{margin:5px 0 0; font-size:14px; color:#ddd2b8; line-height:1.55;}
+  .abcard{background:linear-gradient(180deg,var(--panel2),var(--panel)); border:1px solid var(--line); border-radius:12px;
+          padding:12px; margin-bottom:8px;}
+  .abcard p{margin:6px 0 0; font-size:14px; color:#ddd2b8; line-height:1.55;}
   .abkind{font-size:11px; padding:2px 8px; border-radius:999px; background:#3a3122; color:#e3c766;
-          border:1px solid var(--line); font-weight:700; margin-left:6px; vertical-align:1px;}
+          border:1px solid var(--line); font-weight:700; margin-left:6px; vertical-align:1px; white-space:nowrap;}
   .lore{color:#ddd2b8; font-size:14px; line-height:1.55; font-style:italic; font-family:"Palatino Linotype",Georgia,serif;}
   .fcBox{position:fixed; left:8px; right:8px; bottom:calc(8px + env(safe-area-inset-bottom)); z-index:70;
          background:linear-gradient(180deg,var(--panel2),var(--panel));
-         border:2px solid var(--gold); border-radius:10px; padding:10px 12px;
-         box-shadow:0 10px 30px #000c; max-width:640px; margin:0 auto;}
+         border:2px solid var(--gold); border-radius:16px; padding:14px;
+         box-shadow:0 12px 34px #000d; max-width:640px; margin:0 auto;}
   .fcBox .statgrid{margin:4px 0;}
-  #fcTitle{font-size:15px; text-align:center; font-family:var(--font-head);}
-  #coachText{font-size:14px; line-height:1.5; text-align:center; font-family:"Palatino Linotype",Georgia,serif;}
-  @media (max-width:380px){ h1{font-size:15px;} .chip .nm{font-size:12px;} .maintab{font-size:13px;} }
+  #fcTitle{font-size:16px; text-align:center; font-family:var(--font-head); margin-bottom:4px;}
+  #fcConfirm{min-height:56px; font-size:17px;}
+  #coachText{font-size:15px; line-height:1.55; text-align:center; font-family:"Palatino Linotype",Georgia,serif;}
+  .overlayInner{max-width:920px; margin:0 auto;}
+  /* ---- Десктоп ---- */
+  @media (min-width:760px){
+    .fighterGrid{grid-template-columns:repeat(3,1fr);}
+    .codexGrid{grid-template-columns:repeat(3,1fr);}
+  }
+  @media (min-width:980px){
+    .wrap{padding:16px 20px 40px;}
+    h1{font-size:24px;}
+    .teamsGrid{grid-template-columns:1fr 1fr; gap:16px; align-items:start;}
+    #setupScr .teamsGrid .sidehead{margin-top:2px;}
+    .battleLayout{grid-template-columns:minmax(0,1fr) 370px; align-items:start;}
+    .battlePanel{position:sticky; top:76px;}
+    .boardWrap{width:min(100%,760px);}
+    .consLayout{grid-template-columns:minmax(0,1fr) 390px; align-items:start;}
+    .previewCard{position:sticky; top:76px;}
+    #log{height:300px;}
+  }
+  @media (max-width:380px){
+    h1{font-size:16px;} .chip .nm{font-size:12px;} .maintab{font-size:13px;}
+    .slotSym{width:50px;height:50px;flex-basis:50px;font-size:23px;}
+  }
+
 </style>
 </head>
 <body>
 <div class="wrap">
   <h1>⚔️ Симулятор поединков</h1>
-  <div class="sub">командные бои 1–4 на сторону · фентези и киберпанк</div>
+  <div class="sub">командные бои 1–4 на сторону · фэнтези и киберпанк</div>
   <nav class="maintabs" id="mainTabs">
     <button type="button" class="maintab sel" data-mtab="teams">⚔️ Команды</button>
     <button type="button" class="maintab" data-mtab="constructor">✏️ Конструктор</button>
@@ -250,16 +352,22 @@
   <div id="tabTeams">
   <!-- ============ SETUP ============ -->
   <section id="setupScr">
-    <div id="sidePanelA"></div>
-    <div id="sidePanelB"></div>
     <div class="card">
-      <label style="margin-top:0">🎬 Анимации боя</label>
-      <select id="animSel">
-        <option value="1">Полные</option>
-        <option value="0.35">Быстрые</option>
-        <option value="0">Отключены</option>
-      </select>
+      <h2>⚔️ Быстрый старт</h2>
+      <p class="cardHint">Соберите две команды карточками ниже — или нажмите «Случайный бой» и сразу в бой. Каждый боец ходит вручную или под ИИ: это переключается прямо на его карточке, а в бою — кнопкой «Отдать ИИ».</p>
+      <div class="quickPresetRow">
+        <button type="button" class="btn mini" id="ctlAllPlayer">👤 Все вручную</button>
+        <button type="button" class="btn mini" id="ctlAllAI">🤖 Все под ИИ</button>
+        <button type="button" class="btn mini" id="ctlMeVsAI">🔵 Я за синих, враг — ИИ</button>
+      </div>
+      <button type="button" class="btn" id="quickBattleBtn" style="width:100%;margin-top:8px">🎲 Случайный быстрый бой (2×2)</button>
     </div>
+
+    <div class="teamsGrid">
+      <div id="sidePanelA"></div>
+      <div id="sidePanelB"></div>
+    </div>
+
     <div class="card">
       <h2>⚙️ Правила боя</h2>
       <label>Условие победы</label>
@@ -269,203 +377,289 @@
         <option value="hold">Удерживай центр — 3 очка</option>
         <option value="timer">По очкам за 6 раундов (кто крепче)</option>
       </select>
-      <label>Сложность ИИ</label>
-      <select id="diffSel">
-        <option value="easy">Новичок</option>
-        <option value="normal" selected>Обычная</option>
-        <option value="hard">Тактик</option>
+      <div class="row2">
+        <div>
+          <label>Сложность ИИ</label>
+          <select id="diffSel">
+            <option value="easy">Новичок</option>
+            <option value="normal" selected>Обычная</option>
+            <option value="hard">Тактик</option>
+          </select>
+        </div>
+        <div>
+          <label>Карта боя</label>
+          <select id="mapSel">
+            <option value="random" selected>🎲 Случайная местность</option>
+            <option value="arena">🏛 Арена с колоннами</option>
+            <option value="ruins">🌲 Руины: много укрытий</option>
+            <option value="open">🌾 Открытое поле</option>
+          </select>
+        </div>
+      </div>
+      <label>🎬 Анимации боя</label>
+      <select id="animSel">
+        <option value="1">Полные</option>
+        <option value="0.35">Быстрые</option>
+        <option value="0">Отключены</option>
       </select>
       <label class="checkrow"><input type="checkbox" id="ffChk" checked> Дружественный огонь (взрывы задевают союзников)</label>
-      <button type="button" class="btn" id="tutBtn" style="width:100%;margin-top:8px">🎓 Пройти обучение</button>
+      <div class="btnrow">
+        <button type="button" class="btn" id="tutBtn">🎓 Пройти обучение</button>
+        <button type="button" class="btn" id="openCodex1">📚 Бойцы и механики</button>
+        <button type="button" class="btn" id="openAI1">🤖 Сгенерировать бойца с ИИ</button>
+      </div>
     </div>
+
     <div class="card">
-      <h2>💾 Команды</h2>
+      <h2>💾 Сохранённые команды</h2>
+      <p class="cardHint">Сохраните текущую расстановку, чтобы загрузить её в один тап.</p>
       <div class="row2">
         <input type="text" id="lineupName" placeholder="Имя команды" maxlength="24">
-        <button type="button" class="btn mini" id="saveLineupBtn" style="min-height:44px">Сохранить текущую</button>
+        <button type="button" class="btn mini" id="saveLineupBtn" style="min-height:48px">Сохранить текущую</button>
       </div>
       <div class="chiprow" id="lineupChips"></div>
-      <button type="button" class="btn" id="quickBattleBtn" style="width:100%">🎲 Случайный быстрый бой (2×2)</button>
     </div>
-    <button class="btn primary" id="startBtn">Начать бой</button>
-    <button class="btn" id="openCodex1" style="width:100%;margin-top:8px">📚 Справочник бойцов и механик</button>
-    <button class="btn" id="openAI1" style="width:100%;margin-top:8px">🤖 Сгенерировать бойца с ИИ</button>
-    <div class="hint">
-      В каждую команду можно добавить до 4 бойцов. Каждый боец управляется вручную
-      или ИИ — переключайте прямо в его ходу. Тап по врагу — атака, по союзнику
-      (в режиме лечения/очищения/стражи) — применить способность.
+
+    <div class="startWrap">
+      <button class="btn primary" id="startBtn">⚔️ Начать бой</button>
     </div>
+    <div class="hint" style="text-align:center">В бою тап по подсвеченному врагу — атака (сначала покажем прогноз), по зелёной клетке — перемещение, по союзнику в режиме лечения — способность.</div>
   </section>
 
   <!-- ============ BATTLE ============ -->
   <section id="battleScr" hidden>
-    <div class="sides" id="hudSides">
-      <div class="sidecol" data-side="A"></div>
-      <div class="sidecol" data-side="B"></div>
-    </div>
     <div class="trow">
       <div id="turnBanner"></div>
       <button type="button" class="btn mini" id="openCodex2" title="Справочник">📚</button>
     </div>
-    <div class="boardWrap" id="boardWrap">
-      <div class="board" id="board"></div>
-      <div id="fx"></div>
+    <div class="battleLayout">
+      <div class="battleMain">
+        <div class="sides" id="hudSides">
+          <div class="sidecol" data-side="A"></div>
+          <div class="sidecol" data-side="B"></div>
+        </div>
+        <div class="boardWrap" id="boardWrap">
+          <div class="board" id="board"></div>
+          <div id="fx"></div>
+        </div>
+        <div class="legend"># стена · C укрытие · ~ местность · зелёная точка — куда можно идти · красное кольцо — цель</div>
+        <div id="endBanner" hidden></div>
+        <div class="btnrow" id="endBtns" hidden>
+          <button class="btn good" id="btnRematch">🔁 Реванш</button>
+          <button class="btn" id="btnNew">Новые бойцы</button>
+        </div>
+      </div>
+      <div class="battlePanel">
+        <div class="card">
+          <h2>Действия</h2>
+          <div id="battleHint"></div>
+          <div id="controls">
+            <div class="actionGrid">
+              <button class="btn" id="btnAttack">Атака</button>
+              <button class="btn" id="btnMove">Переместиться</button>
+              <span id="abilityBtns" style="display:contents"></span>
+            </div>
+            <div class="btnrow">
+              <button class="btn" id="btnAI">🤖 Отдать ИИ</button>
+            </div>
+            <button class="btn good wide" id="btnEnd" style="width:100%;margin-top:8px">Конец хода</button>
+          </div>
+          <div id="passives"></div>
+        </div>
+        <div class="card" style="margin-top:12px">
+          <h2>📜 Журнал боя</h2>
+          <div id="log"></div>
+        </div>
+      </div>
     </div>
-    <div class="legend"># стена · C укрытие · ~ местность · зелёная точка — ход · кольцо — цель</div>
-
-    <div class="btnrow" id="controls">
-      <button class="btn" id="btnAttack">Атака</button>
-      <button class="btn" id="btnMove">Переместиться</button>
-      <span id="abilityBtns" style="display:contents"></span>
-      <button class="btn" id="btnAI">Отдать ИИ</button>
-      <button class="btn good wide" id="btnEnd">Конец хода</button>
-    </div>
-    <div id="passives"></div>
-
-    <div id="endBanner" hidden></div>
-    <div class="btnrow" id="endBtns" hidden>
-      <button class="btn good" id="btnRematch">Реванш</button>
-      <button class="btn" id="btnNew">Новые бойцы</button>
-    </div>
-
-    <div id="log"></div>
   </section>
   </div><!-- /tabTeams -->
 
   <!-- ============ КОНСТРУКТОР ============ -->
   <section id="constructorScr" hidden>
-    <div class="card">
-      <h2>✏️ Конструктор бойца</h2>
-      <label>Взять за основу</label>
-      <div class="row2"><select id="c-base"></select><button type="button" class="btn mini" id="c-loadbase" style="min-height:44px">Загрузить</button></div>
-      <label>Имя</label><input type="text" id="c-name" value="Воин" maxlength="24">
-      <div class="row2">
-        <div><label>Символ (эмодзи/буква)</label><input type="text" id="c-symbol" value="В" maxlength="2"></div>
-        <div><label>База HP (класс)</label><input type="number" id="c-hpbase" value="10" min="0" max="40"></div>
+    <div class="consLayout">
+      <div>
+        <div class="card">
+          <h2>✏️ Конструктор бойца</h2>
+          <p class="cardHint">Сначала выберите <b>роль</b> или готового бойца за основу — характеристики подставятся сами. Потом поменяйте имя, символ и способности. Точные числа прячутся в «Тонких настройках» внизу и для игры не обязательны.</p>
+
+          <label style="margin-top:4px">1 · Роль бойца</label>
+          <div class="tplRow" id="tplRow">
+            <button type="button" class="tplBtn" data-tpl="tank">🛡️ Танк<small>много HP и брони, мили</small></button>
+            <button type="button" class="tplBtn" data-tpl="striker">🪓 Боец<small>мили, сильный урон</small></button>
+            <button type="button" class="tplBtn" data-tpl="archer">🏹 Стрелок<small>дальний бой, мобильный</small></button>
+            <button type="button" class="tplBtn" data-tpl="caster">🔮 Маг<small>взрывы по площади</small></button>
+            <button type="button" class="tplBtn" data-tpl="support">✝️ Поддержка<small>лечение и защита</small></button>
+            <button type="button" class="tplBtn" data-tpl="assassin">🗡️ Ассасин<small>быстрый, криты и яд</small></button>
+          </div>
+
+          <label>Или взять за основу готового бойца</label>
+          <div class="row2"><select id="c-base"></select><button type="button" class="btn mini" id="c-loadbase" style="min-height:48px">Загрузить</button></div>
+
+          <div class="row2">
+            <div><label>2 · Имя</label><input type="text" id="c-name" value="Воин" maxlength="24"></div>
+            <div><label>Символ на поле</label><input type="text" id="c-symbol" value="В" maxlength="2"></div>
+          </div>
+          <div class="symRow" id="symRow">
+            <button type="button" class="symPick" data-sym="🛡️">🛡️</button><button type="button" class="symPick" data-sym="🔮">🔮</button><button type="button" class="symPick" data-sym="🏹">🏹</button><button type="button" class="symPick" data-sym="🗡️">🗡️</button><button type="button" class="symPick" data-sym="🥷">🥷</button><button type="button" class="symPick" data-sym="🤖">🤖</button><button type="button" class="symPick" data-sym="🎯">🎯</button><button type="button" class="symPick" data-sym="💻">💻</button><button type="button" class="symPick" data-sym="✝️">✝️</button><button type="button" class="symPick" data-sym="💉">💉</button><button type="button" class="symPick" data-sym="🐺">🐺</button><button type="button" class="symPick" data-sym="🔨">🔨</button><button type="button" class="symPick" data-sym="🧙">🧙</button><button type="button" class="symPick" data-sym="🛸">🛸</button><button type="button" class="symPick" data-sym="❄️">❄️</button><button type="button" class="symPick" data-sym="🪓">🪓</button>
+          </div>
+
+          <label>3 · Способности <span class="abCount" id="c-abCount">(выбрано 0 из 4)</span></label>
+          <p class="hint" style="margin-top:0">Тапните карточки, чтобы добавить способности (до 4). У выбранной способности появятся её параметры — сила, цена и перезарядка.</p>
+          <div class="ablist" id="c-abilities"></div>
+
+          <div class="btnrow">
+            <button type="button" class="btn good" id="c-save">💾 Сохранить бойца</button>
+            <button type="button" class="btn" id="c-random">🎲 Случайный</button>
+            <button type="button" class="btn" id="c-delete" hidden>🗑 Удалить этого</button>
+            <button type="button" class="btn primary wide" id="c-toTeam">⚔️ Сохранить и сразу к командам</button>
+          </div>
+          <div class="hint" id="c-msg">Готовые бойцы появятся в разделе «Свои» при выборе команды и в справочнике 📚.</div>
+        </div>
+
+        <details id="c-advanced">
+          <summary>🔧 Тонкие настройки: характеристики и числа</summary>
+          <p class="hint" style="margin-top:4px">Это те же параметры, что выводятся из роли выше. Меняйте, только если хотите точной настройки.</p>
+          <div class="row2">
+            <div><label>База HP (класс)</label><input type="number" id="c-hpbase" value="10" min="0" max="40"></div>
+            <div><label>Ресурс</label>
+              <select id="c-resource">
+                <option>Мана</option><option>Энергия</option><option>Стойкость</option><option>Выносливость</option><option>Токсин</option><option>Дух</option><option>Фокус</option>
+              </select>
+            </div>
+          </div>
+          <label>Характеристики (как в НРИ)</label>
+          <div class="row3">
+            <div><label>Сила <span id="c-str-mod"></span></label><input type="number" id="c-str" value="10" min="3" max="20"></div>
+            <div><label>Ловкость <span id="c-dex-mod"></span></label><input type="number" id="c-dex" value="10" min="3" max="20"></div>
+            <div><label>Телосложение <span id="c-con-mod"></span></label><input type="number" id="c-con" value="10" min="3" max="20"></div>
+          </div>
+          <div class="row3">
+            <div><label>Интеллект <span id="c-int-mod"></span></label><input type="number" id="c-int" value="10" min="3" max="20"></div>
+            <div><label>Мудрость <span id="c-wis-mod"></span></label><input type="number" id="c-wis" value="10" min="3" max="20"></div>
+            <div><label>Харизма <span id="c-cha-mod"></span></label><input type="number" id="c-cha" value="10" min="3" max="20"></div>
+          </div>
+          <div class="row3">
+            <div><label>Точность оружия (база)</label><input type="number" id="c-acc" value="65" min="40" max="85"></div>
+            <div><label>Урон мин</label><input type="number" id="c-dmin" value="5" min="1" max="50"></div>
+            <div><label>Урон макс</label><input type="number" id="c-dmax" value="10" min="1" max="60"></div>
+          </div>
+          <div class="row3">
+            <div><label>Броня</label><input type="number" id="c-armor" value="0" min="0" max="10"></div>
+            <div><label>Уклонение (база)</label><input type="number" id="c-dodge" value="5" min="0" max="35"></div>
+            <div><label>Крит (база)</label><input type="number" id="c-crit" value="10" min="0" max="40"></div>
+          </div>
+          <div class="row3">
+            <div><label>Ход (MP)</label><input type="number" id="c-move" value="4" min="1" max="10"></div>
+            <div><label>Инициатива (база)</label><input type="number" id="c-init" value="5" min="0" max="10"></div>
+            <div><label>Дальность (1=мили)</label><input type="number" id="c-range" value="1" min="1" max="12"></div>
+          </div>
+          <label>Мин. дистанция без штрафа (для дальних)</label>
+          <input type="number" id="c-minrange" value="0" min="0" max="4">
+        </details>
       </div>
-      <label>Характеристики (как в НРИ)</label>
-      <div class="row3">
-        <div><label>Сила <span id="c-str-mod"></span></label><input type="number" id="c-str" value="10" min="3" max="20"></div>
-        <div><label>Ловкость <span id="c-dex-mod"></span></label><input type="number" id="c-dex" value="10" min="3" max="20"></div>
-        <div><label>Телосложение <span id="c-con-mod"></span></label><input type="number" id="c-con" value="10" min="3" max="20"></div>
+
+      <div class="card previewCard">
+        <h2>📜 Лист персонажа</h2>
+        <div id="c-preview"></div>
       </div>
-      <div class="row3">
-        <div><label>Интеллект <span id="c-int-mod"></span></label><input type="number" id="c-int" value="10" min="3" max="20"></div>
-        <div><label>Мудрость <span id="c-wis-mod"></span></label><input type="number" id="c-wis" value="10" min="3" max="20"></div>
-        <div><label>Харизма <span id="c-cha-mod"></span></label><input type="number" id="c-cha" value="10" min="3" max="20"></div>
-      </div>
-      <div class="row3">
-        <div><label>Точность оружия (база)</label><input type="number" id="c-acc" value="65" min="40" max="85"></div>
-        <div><label>Урон мин</label><input type="number" id="c-dmin" value="5" min="1" max="50"></div>
-        <div><label>Урон макс</label><input type="number" id="c-dmax" value="10" min="1" max="60"></div>
-      </div>
-      <div class="row3">
-        <div><label>Броня</label><input type="number" id="c-armor" value="0" min="0" max="10"></div>
-        <div><label>Уклонение (база)</label><input type="number" id="c-dodge" value="5" min="0" max="35"></div>
-        <div><label>Крит (база)</label><input type="number" id="c-crit" value="10" min="0" max="40"></div>
-      </div>
-      <div class="row3">
-        <div><label>Ход (MP)</label><input type="number" id="c-move" value="4" min="1" max="10"></div>
-        <div><label>Инициатива (база)</label><input type="number" id="c-init" value="5" min="0" max="10"></div>
-        <div><label>Дальность (1=мили)</label><input type="number" id="c-range" value="1" min="1" max="12"></div>
-      </div>
-      <label>Мин. дистанция без штрафа (для дальних)</label>
-      <input type="number" id="c-minrange" value="0" min="0" max="4">
-      <label>Ресурс</label>
-      <select id="c-resource">
-        <option>Мана</option><option>Энергия</option><option>Стойкость</option><option>Выносливость</option><option>Токсин</option><option>Дух</option><option>Фокус</option>
-      </select>
-      <label>Способности (до 4; параметры — под каждой)</label>
-      <div class="ablist" id="c-abilities"></div>
-      <div class="btnrow">
-        <button type="button" class="btn good" id="c-save">💾 Сохранить бойца</button>
-        <button type="button" class="btn" id="c-random">🎲 Случайный</button>
-        <button type="button" class="btn" id="c-delete" hidden>🗑 Удалить этого</button>
-      </div>
-      <div class="hint" id="c-msg">Готовые бойцы появятся в разделе «Свои» при выборе команды и в справочнике 📚.</div>
-    </div>
-    <div class="card">
-      <h2>📜 Лист персонажа</h2>
-      <div id="c-preview"></div>
     </div>
   </section>
-</div>
 
-<!-- ============ СПРАВОЧНИК ============ -->
-<div id="codexOverlay" hidden>
-  <div class="codexTop">
-    <button type="button" class="btn mini" id="codexBack" style="visibility:hidden">← Назад</button>
-    <b id="codexTitle">📚 Справочник</b>
-    <button type="button" class="btn mini" id="codexClose">✕</button>
-  </div>
-  <div id="codexListView">
-    <div class="chiprow" id="codexTabs">
-      <button type="button" class="fchip sel" data-tab="fighters">🥷 Бойцы</button>
-      <button type="button" class="fchip" data-tab="abilities">✨ Способности и статусы</button>
+  <!-- ============ ВЫБОР БОЙЦА ============ -->
+  <div id="pickerOverlay" hidden>
+    <div class="pickerInner">
+      <div class="codexTop">
+        <button type="button" class="btn mini" id="fpClose">← Назад</button>
+        <b id="fpTitle">Выберите бойца</b>
+        <span style="width:70px"></span>
+      </div>
+      <input type="text" id="fpSearch" placeholder="🔎 Поиск бойца по имени...">
+      <div class="chiprow" id="fpFilters"></div>
+      <div class="fighterGrid" id="fpGrid"></div>
     </div>
-    <div id="codexFightersView">
-    <input type="text" id="codexSearch" placeholder="🔎 Поиск бойца по имени...">
-    <div class="chiprow" id="codexFilters"></div>
-    <div id="codexCards"></div>
-    <h3 class="codexH">⚙️ Механики боя</h3>
-    <div id="codexMechanics"></div>
+  </div>
+
+  <!-- ============ СПРАВОЧНИК ============ -->
+  <div id="codexOverlay" hidden>
+    <div class="overlayInner">
+      <div class="codexTop">
+        <button type="button" class="btn mini" id="codexBack" style="visibility:hidden">← Назад</button>
+        <b id="codexTitle">📚 Справочник</b>
+        <button type="button" class="btn mini" id="codexClose">✕</button>
+      </div>
+      <div id="codexListView">
+        <div class="chiprow" id="codexTabs">
+          <button type="button" class="fchip sel" data-tab="fighters">🥷 Бойцы</button>
+          <button type="button" class="fchip" data-tab="abilities">✨ Способности и статусы</button>
+        </div>
+        <div id="codexFightersView">
+        <input type="text" id="codexSearch" placeholder="🔎 Поиск бойца по имени...">
+        <div class="chiprow" id="codexFilters"></div>
+        <div id="codexCards"></div>
+        <h3 class="codexH">⚙️ Механики боя</h3>
+        <div id="codexMechanics"></div>
+        </div>
+        <div id="codexAbilitiesView" hidden></div>
+      </div>
+      <div id="codexDetailView" hidden></div>
     </div>
-    <div id="codexAbilitiesView" hidden></div>
   </div>
-  <div id="codexDetailView" hidden></div>
-</div>
 
-<!-- ============ ОБУЧЕНИЕ ============ -->
-<div id="coachBox" class="fcBox" hidden style="z-index:65">
-  <div id="coachText"></div>
-  <div class="btnrow">
-    <button type="button" class="btn good" id="coachNext">Понятно, начнём</button>
-    <button type="button" class="btn" id="coachSkip">✕ Пропустить обучение</button>
+  <!-- ============ ОБУЧЕНИЕ ============ -->
+  <div id="coachBox" class="fcBox" hidden style="z-index:65">
+    <div id="coachText"></div>
+    <div class="btnrow">
+      <button type="button" class="btn good" id="coachNext">Понятно, начнём</button>
+      <button type="button" class="btn" id="coachSkip">✕ Пропустить обучение</button>
+    </div>
   </div>
-</div>
 
-<!-- ============ ПРОГНОЗ АТАКИ ============ -->
-<div id="forecastBox" class="fcBox" hidden>
-  <div id="fcTitle"></div>
-  <div id="fcBody"></div>
-  <div class="btnrow">
-    <button type="button" class="btn good" id="fcConfirm">⚔ Нанести удар</button>
-    <button type="button" class="btn" id="fcCancel">✕ Отмена</button>
+  <!-- ============ ПРОГНОЗ АТАКИ ============ -->
+  <div id="forecastBox" class="fcBox" hidden>
+    <div id="fcTitle"></div>
+    <div id="fcBody"></div>
+    <div class="btnrow">
+      <button type="button" class="btn good" id="fcConfirm" style="flex:1 1 100%">⚔ Нанести удар</button>
+      <button type="button" class="btn" id="fcCancel" style="flex:1 1 100%">✕ Отмена</button>
+    </div>
   </div>
-</div>
 
-<!-- ============ ИИ-ГЕНЕРАТОР ============ -->
-<div id="aiOverlay" hidden>
-  <div class="codexTop">
-    <button type="button" class="btn mini" id="aiClose">← Назад</button>
-    <b>🤖 Генератор персонажей</b>
-    <span style="width:70px"></span>
+  <!-- ============ ИИ-ГЕНЕРАТОР ============ -->
+  <div id="aiOverlay" hidden>
+    <div class="overlayInner">
+      <div class="codexTop">
+        <button type="button" class="btn mini" id="aiClose">← Назад</button>
+        <b>🤖 Генератор персонажей</b>
+        <span style="width:70px"></span>
+      </div>
+      <p class="hint" style="margin-top:6px">Опишите персонажа словами — ИИ соберёт его по правилам игры: статы, способности и новые эффекты. Готовый боец добавится в раздел «Свои».</p>
+      <details id="aiSettingsBox" open>
+        <summary>⚙️ Настройки API</summary>
+        <label>Провайдер</label>
+        <select id="aiProvider">
+          <option value="openrouter">OpenRouter</option>
+          <option value="openai">OpenAI</option>
+          <option value="deepseek">DeepSeek</option>
+          <option value="hubris">Hubris</option>
+          <option value="custom">Свой адрес (совместимый с OpenAI)</option>
+        </select>
+        <label>Base URL</label>
+        <input type="text" id="aiBaseUrl" placeholder="https://openrouter.ai/api/v1">
+        <label>Модель</label>
+        <input type="text" id="aiModel" placeholder="например, openai/gpt-4o-mini">
+        <label>API-ключ</label>
+        <input type="password" id="aiKey" placeholder="sk-..." autocomplete="off">
+        <div class="hint" id="aiKeyHint">Ключ хранится только в localStorage этого браузера и отправляется лишь на указанный адрес.</div>
+      </details>
+      <label>Описание персонажа</label>
+      <textarea id="aiPrompt" rows="3" placeholder="Например: пиромант-артиллерист, который бьёт по площади и лечит союзников, но сам хрупкий"></textarea>
+      <div class="chiprow" id="aiExamples"></div>
+      <button type="button" class="btn primary" id="aiGenerate" style="width:100%">🎲 Сгенерировать бойца</button>
+      <div class="hint" id="aiError" style="color:#fca5a5"></div>
+      <div id="aiResult"></div>
+    </div>
   </div>
-  <p class="hint" style="margin-top:6px">Опишите персонажа словами — ИИ соберёт его по правилам игры: статы, способности и новые эффекты. Готовый боец добавится в раздел «Свои».</p>
-  <details id="aiSettingsBox" open>
-    <summary>⚙️ Настройки API</summary>
-    <label>Провайдер</label>
-    <select id="aiProvider">
-      <option value="openrouter">OpenRouter</option>
-      <option value="openai">OpenAI</option>
-      <option value="deepseek">DeepSeek</option>
-      <option value="hubris">Hubris</option>
-      <option value="custom">Свой адрес (совместимый с OpenAI)</option>
-    </select>
-    <label>Base URL</label>
-    <input type="text" id="aiBaseUrl" placeholder="https://openrouter.ai/api/v1">
-    <label>Модель</label>
-    <input type="text" id="aiModel" placeholder="например, openai/gpt-4o-mini">
-    <label>API-ключ</label>
-    <input type="password" id="aiKey" placeholder="sk-..." autocomplete="off">
-    <div class="hint" id="aiKeyHint">Ключ хранится только в localStorage этого браузера и отправляется лишь на указанный адрес.</div>
-  </details>
-  <label>Описание персонажа</label>
-  <textarea id="aiPrompt" rows="3" placeholder="Например: пиромант-артиллерист, который бьёт по площади и лечит союзников, но сам хрупкий"></textarea>
-  <div class="chiprow" id="aiExamples"></div>
-  <button type="button" class="btn primary" id="aiGenerate">🎲 Сгенерировать бойца</button>
-  <div class="hint" id="aiError" style="color:#fca5a5"></div>
-  <div id="aiResult"></div>
 </div>
 
 <script>
@@ -496,9 +690,10 @@ const ABILITIES = {
   self_buff:   {name:"Самоусиление", desc:"накладывает эффект на себя"},
   blink:       {name:"Мигание", desc:"прыжок на соседние свободные клетки сквозь препятствия"},
   zone:        {name:"Зона", desc:"меняет клетку поля на несколько ходов: огонь, грязь или благословение"},
+  leech:       {name:"Вампиризм", desc:"атака: лечит атакующего на часть нанесённого урона"},
 };
 const AB_KINDS = Object.keys(ABILITIES);
-const ATTACK_KINDS = ["power_attack","charge","venom","stun","attack"];
+const ATTACK_KINDS = ["power_attack","charge","venom","stun","attack","leech"];
 const TARGET_KINDS = ["heal","cleanse","guard"];
 const STATUS_NAMES = {poison:"отравление", stun:"оглушение", weakened:"ослаблен",
                       evade:"уклонение", guarded:"под прикрытием"};
@@ -509,14 +704,14 @@ const STATUS_DESCRIPTIONS = {
   evade:"−30% к шансу попадания по носителю до его следующего хода.",
   guarded:"Минус столько процентов к шансу попадания по носителю (обычно 20), до его следующего хода.",
 };
-const KIND_TAGS = {power_attack:"Атака", charge:"Атака", venom:"Атака", stun:"Атака", attack:"Атака",
+const KIND_TAGS = {power_attack:"Атака", charge:"Атака", venom:"Атака", stun:"Атака", attack:"Атака", leech:"Атака",
                    aoe:"Площадная", heal:"Поддержка", cleanse:"Поддержка", guard:"Поддержка",
                    dash:"Действие", evade:"Действие", self_buff:"Усиление", blink:"Мобильность", zone:"Зона", aura:"Пассив"};
 const RESOURCE_ICONS = {"Мана":"🔮","Энергия":"⚡","Стойкость":"🛡","Выносливость":"🏃","Токсин":"☣","Дух":"🌀","Фокус":"🎯","Ресурс":"✦"};
-const RESOURCE_BY_NAME = {"Рыцарь":"Стойкость","Маг":"Мана","Лучник":"Выносливость","Плут":"Токсин","Ронин":"Дух","Киборг-танк":"Энергия","Снайпер":"Фокус","Хакер":"Энергия","Жрец":"Мана","Медик":"Энергия"};
-const DEFAULT_COSTS = {power_attack:20, charge:20, venom:15, stun:25, attack:20, aoe:40, heal:30, cleanse:15, guard:15, dash:15, evade:10, self_buff:20, blink:25, zone:20, aura:0};
+const RESOURCE_BY_NAME = {"Рыцарь":"Стойкость","Маг":"Мана","Лучник":"Выносливость","Плут":"Токсин","Ронин":"Дух","Киборг-танк":"Энергия","Снайпер":"Фокус","Хакер":"Энергия","Жрец":"Мана","Медик":"Энергия","Паладин":"Стойкость","Чернокнижник":"Мана","Следопыт":"Выносливость","Берсерк":"Стойкость","Дроновод":"Энергия","Крио-техник":"Энергия"};
+const DEFAULT_COSTS = {power_attack:20, charge:20, venom:15, stun:25, attack:20, aoe:40, heal:30, cleanse:15, guard:15, dash:15, evade:10, self_buff:20, blink:25, zone:20, leech:20, aura:0};
 const RESOURCE_MAX_DEFAULT = 100, RESOURCE_REGEN = 30;
-const DEFAULT_CDS = {power_attack:2, charge:2, venom:2, stun:3, attack:2, aoe:3, heal:2, cleanse:2, guard:2, dash:3, evade:2, self_buff:2, blink:2, zone:2, aura:0};
+const DEFAULT_CDS = {power_attack:2, charge:2, venom:2, stun:3, attack:2, aoe:3, heal:2, cleanse:2, guard:2, dash:3, evade:2, self_buff:2, blink:2, zone:2, leech:2, aura:0};
 const TIER_MULT = {1:{hp:1.0, dmg:1.0, res:100, regen:30, actions:1}, 2:{hp:1.7, dmg:1.45, res:140, regen:45, actions:2}, 3:{hp:2.8, dmg:2.1, res:230, regen:70, actions:3}};
 function cdLeft(u, ab){
   if (!u || !u.cooldowns || !ab) return 0;
@@ -617,6 +812,36 @@ const PRESETS = [
   abilities:[{kind:"heal",name:"Нанорой",value:22}],
   tier2Abilities:[{kind:"cleanse",name:"Детокс-пак"}],
   tier3Abilities:[{kind:"guard",name:"Прикрытие дроном",value:20},{kind:"attack",name:"Шприц-шок",mult:0.9,rider:{status:"weakened",label:"Шок",rounds:1,accMod:20}}]},
+ {group:"Фэнтези",name:"Паладин",symbol:"🔨",hpBase:22,scores:{STR:16,DEX:9,CON:15,INT:9,WIS:15,CHA:13},accuracy:62,dodge:4,crit:10,init:3,dmgMin:8,dmgMax:14,armor:5,move:4,range:1,minRange:0,critMult:1.5,
+  lore:"Рыцарь-молот: держит передовую, прикрывает союзников стражами и лечится от ударов врагов.",
+  abilities:[{kind:"power_attack",name:"Молот правосудия"}],
+  tier2Abilities:[{kind:"guard",name:"Прикрытие щитом",value:20},{kind:"heal",name:"Лечение молота",value:14}],
+  tier3Abilities:[{kind:"zone",name:"Благословенная земля",zoneKind:"bless",value:4,rounds:2,range:4},{kind:"self_buff",name:"Бронепластины света",status:{status:"plating",label:"Бронепластины света",rounds:2,dodgeMod:10}}]},
+ {group:"Фэнтези",name:"Чернокнижник",symbol:"🧙",hpBase:5,scores:{STR:8,DEX:12,CON:11,INT:16,WIS:12,CHA:16},accuracy:66,dodge:7,crit:12,init:5,dmgMin:9,dmgMax:16,armor:0,move:4,range:6,minRange:2,critMult:1.5,
+  lore:"Заключил сделку с тьмой: проклинает врагов, бьёт по площади и вытягивает жизнь из своих жертв.",
+  abilities:[{kind:"venom",name:"Тёмный укол",value:3}],
+  tier2Abilities:[{kind:"aoe",name:"Взрыв тьмы",radius:1,mult:0.9},{kind:"leech",name:"Пожирание тьмы",value:50,accMod:-5,mult:1}],
+  tier3Abilities:[{kind:"attack",name:"Проклятие",accMod:-5,mult:1.15,rider:{status:"weakened",label:"Проклятие",rounds:2,accMod:15}},{kind:"blink",name:"Шаг в тень",range:3}]},
+ {group:"Фэнтези",name:"Следопыт",symbol:"🐺",hpBase:12,scores:{STR:12,DEX:16,CON:13,INT:11,WIS:15,CHA:9},accuracy:68,dodge:12,crit:16,init:6,dmgMin:7,dmgMax:13,armor:1,move:7,range:6,minRange:2,critMult:1.5,
+  lore:"Охотник по следам: самый быстрый в команде, метко стреляет и ставит отравленные капканы.",
+  abilities:[{kind:"power_attack",name:"Меткий выстрел"}],
+  tier2Abilities:[{kind:"dash",name:"Рывок охотника"},{kind:"evade",name:"Скрыться в тени"}],
+  tier3Abilities:[{kind:"attack",name:"Снайперский выстрел",accMod:-15,mult:1.5},{kind:"venom",name:"Капкан с ядом",value:3}]},
+ {group:"Фэнтези",name:"Берсерк",symbol:"🪓",hpBase:18,scores:{STR:17,DEX:12,CON:16,INT:7,WIS:9,CHA:8},accuracy:64,dodge:6,crit:18,init:4,dmgMin:10,dmgMax:17,armor:2,move:6,range:1,minRange:0,critMult:1.5,
+  lore:"Северный воитель: влетает в гущу боя, отбрасывает врагов и лечится, пожирая их жизни.",
+  abilities:[{kind:"charge",name:"Таранная атака берсерка",knockback:1}],
+  tier2Abilities:[{kind:"self_buff",name:"Ярость берсерка",status:{status:"rage",label:"Ярость",rounds:2,accMod:-10}},{kind:"leech",name:"Кровавая жатва",value:50,accMod:-5,mult:1}],
+  tier3Abilities:[{kind:"power_attack",name:"Крушитель",mult:1.6,accMod:-20},{kind:"aoe",name:"Круговой взмах",radius:1,mult:0.8}]},
+ {group:"Киберпанк",name:"Дроновод",symbol:"🛸",hpBase:8,scores:{STR:9,DEX:14,CON:11,INT:16,WIS:13,CHA:10},accuracy:64,dodge:9,crit:10,init:5,dmgMin:6,dmgMax:11,armor:1,move:5,range:5,minRange:1,critMult:1.5,
+  lore:"Оператор роя дронов: чинит союзников, прикрывает их дронами и бьёт электрическими ударами.",
+  abilities:[{kind:"heal",name:"Ремонт дрона",value:18}],
+  tier2Abilities:[{kind:"guard",name:"Дрон прикрывает",value:20},{kind:"aura",name:"Сеть дронов",affects:"ally",value:8}],
+  tier3Abilities:[{kind:"aoe",name:"Удар дрона",radius:1,mult:0.9},{kind:"attack",name:"Электрошок",mult:1.1,rider:{status:"weakened",label:"Шок",rounds:1,accMod:15}}]},
+ {group:"Киберпанк",name:"Крио-техник",symbol:"❄️",hpBase:10,scores:{STR:10,DEX:13,CON:13,INT:16,WIS:11,CHA:9},accuracy:66,dodge:8,crit:11,init:4,dmgMin:7,dmgMax:12,armor:2,move:4,range:5,minRange:1,critMult:1.5,
+  lore:"Специалист по холоду: замораживает врагов, замедляет их и сковывает передвижение ледяными полями.",
+  abilities:[{kind:"attack",name:"Крио-осколок",accMod:0,mult:1.1,rider:{status:"chill",label:"Озноб",rounds:2,accMod:15}}],
+  tier2Abilities:[{kind:"stun",name:"Заморозка"},{kind:"dash",name:"Скользящий шаг"}],
+  tier3Abilities:[{kind:"aoe",name:"Ледяной взрыв",radius:1,mult:0.9},{kind:"zone",name:"Ледяное поле",zoneKind:"mud",value:3,rounds:2,range:4}]},
 ];
 
 const MECHANICS = [
@@ -635,6 +860,8 @@ const MECHANICS = [
  {t:"Режимы победы", d:"Помимо полного уничтожения можно выбрать: «Убей капитана» — побеждает тот, кто первым выбьет капитана соперника (первый боец команды, отмечен золотой рамкой); «Удерживай центр» — в конце каждого раунда сторона с большинством бойцов в центре получает очко, первое до 3 побеждает; «По очкам за 6 раундов» — побеждает команда с большим числом живых бойцов, затем с большим суммарным HP."},
  {t:"Перезарядка (CD)", d:"После использования способность уходит на перезарядку: мощные — на 2-3 своих хода, простые — на 1-2. Пока идёт перезарядка, способность недоступна, даже если ресурса хватает. Ауры перезарядки не имеют. Оставшиеся ходы видны на кнопке способности (⏳N). Одноразовые способности (помечены «1 раз») после применения недоступны до конца боя. Число действий за ход зависит от уровня бойца: 1-й уровень — 1 действие, 2-й — 2, 3-й — 3."},
  {t:"Характеристики (НРИ)", d:"Шесть характеристик от 3 до 20: Сила, Ловкость, Телосложение, Интеллект, Мудрость, Харизма. Модификатор = (значение−10)/2 вниз. Сила даёт мили-урон и точность, Ловкость — дальний бой, уклонение, инициативу и криты, Телосложение — здоровье и пул ресурса, Интеллект — пул ресурса и силу атак/зон, Мудрость — силу лечения и стражи, Харизма — ауры и криты. Уровень персонажа (1/2/3) масштабирует итоговые значения и число действий."},
+ {t:"Вампиризм", d:"Способность «Вампиризм»: при попадании атакующий лечит себя на указанный процент фактически нанесённого урона (после брони цели)."},
+ {t:"Карты боя", d:"Перед боем можно выбрать карту: случайную (симметричная местность, каждый раз новая), арену с колоннами и укрытиями, густые руины или открытое поле с редкими препятствиями."},
 ];
 
 /* ================= Утилиты ================= */
@@ -741,8 +968,30 @@ function cellsConnected(a, b){
   }
   return false;
 }
-function genMap(){
+function genMap(style){
+  const st = style || (S && S.mapStyle) || "random";
   const allSpawns = SPAWNS_A.concat(SPAWNS_B);
+  const clearCell = (g, x, y) => { if (inB(x, y)) g[y][x] = T_EMPTY; };
+  const symmetricSet = (g, cells, t) => {
+    for (const [x, y] of cells){ clearCell(g, x, y); g[y][x] = t; g[y][W - 1 - x] = t; }
+  };
+  if (st === "arena" || st === "open"){
+    const g = Array.from({length:H}, () => Array(W).fill(T_EMPTY));
+    if (st === "arena"){
+      symmetricSet(g, [[4,2],[9,2],[4,6],[9,6]], T_WALL);
+      symmetricSet(g, [[3,3],[10,3],[3,5],[10,5]], T_COV);
+      symmetricSet(g, [[5,1],[8,1],[5,7],[8,7]], T_RG);
+    } else {
+      symmetricSet(g, [[5,2],[8,2],[5,6],[8,6]], T_RG);
+      symmetricSet(g, [[4,4],[9,4]], T_COV);
+      symmetricSet(g, [[6,1],[7,7]], T_COV);
+    }
+    for (const [sx, sy] of allSpawns) clearCell(g, sx, sy);
+    for (const hk of HOLD_CELLS){ const [hx, hy] = hk.split(",").map(Number); clearCell(g, hx, hy); }
+    GRID = g;
+    return;
+  }
+  const density = st === "ruins" ? {wall:0.15, cov:0.14, rg:0.22} : {wall:0.10, cov:0.08, rg:0.07};
   for (let attempt = 0; attempt < 300; attempt++){
     const g = Array.from({length:H}, () => Array(W).fill(T_EMPTY));
     for (let x = 0; x < Math.floor(W/2); x++){
@@ -755,7 +1004,9 @@ function genMap(){
         if (nearSpawn) continue;
         const r = Math.random();
         let t = T_EMPTY;
-        if (r < 0.10) t = T_WALL; else if (r < 0.18) t = T_COV; else if (r < 0.25) t = T_RG;
+        if (r < density.wall) t = T_WALL;
+        else if (r < density.wall + density.cov) t = T_COV;
+        else if (r < density.wall + density.cov + density.rg) t = T_RG;
         g[y][x] = t; g[y][mx] = t;
       }
     }
@@ -1146,6 +1397,15 @@ async function resolveAttack(att, dfn, opts = {}){
       }
     }
   }
+  if (opts.leechPct && att.hp > 0){
+    const healAmt = Math.max(1, Math.floor(final * (opts.leechPct || 0) / 100));
+    const beforeHp = att.hp;
+    att.hp = Math.min(att.maxHp, att.hp + healAmt);
+    if (att.hp > beforeHp){
+      log(`   ${att.name} восстанавливает ${att.hp - beforeHp} HP (вампиризм).`, "good");
+      floatText(att.x, att.y, "+" + (att.hp - beforeHp), "#4ade80", 18);
+    }
+  }
   if (att === S.current) spendAction(att);
   renderAll();
   return true;
@@ -1213,6 +1473,8 @@ async function useAttackAbility(att, ability, dfn){
     return resolveAttack(att, dfn, {accMod: ability.accMod ?? -10, rider:{status:"stun", rounds:1}, label:name});
   if (kind === "attack")
     return resolveAttack(att, dfn, {accMod: (ability.accMod || 0) + modOf(att, "INT") * 2, dmgMult: ability.mult ?? 1, dmgFlat: modOf(att, "INT"), rider: ability.rider || null, label:name, knockback: ability.knockback || 0});
+  if (kind === "leech")
+    return resolveAttack(att, dfn, {accMod: ability.accMod ?? -5, dmgMult: ability.mult ?? 1, knockback: ability.knockback || 0, leechPct: ability.value ?? 50, label:name});
   return false;
 }
 
@@ -1268,6 +1530,7 @@ function abilityDesc(a){
   const base = (ABILITIES[a.kind] && ABILITIES[a.kind].desc) || "";
   if (a.kind === "heal") return `лечение ${a.value ?? 15} HP`;
   if (a.kind === "venom") return `яд ${a.value ?? 3} ур./ход, 3 хода`;
+  if (a.kind === "leech") return `лечит на ${a.value ?? 50}% нанесённого урона`;
   if (a.kind === "aoe") return `радиус ${a.radius ?? 1}, урон ×${a.mult ?? 1}`;
   if (a.kind === "guard") return `-${a.value ?? 20}% по союзнику`;
   if (a.kind === "aura") return a.affects === "enemy"
@@ -1299,6 +1562,7 @@ function abilityDetailText(a){
     case "power_attack": return `Атака: ${-25}% к попаданию, урон ×1.5.${kb}`;
     case "charge": return `Атака вплотную: −10% к попаданию, урон ×1.4; при попадании цель ослаблена (−20% к точности) на 1 ход.${kb}`;
     case "venom": return `Атака: при попадании яд на 3 хода — ${a.value ?? 3} урона в начале хода цели, игнорирует броню.${kb}`;
+    case "leech": return `Атака: при попадании лечит атакующего на ${a.value ?? 50}% фактически нанесённого урона.${kb}`;
     case "stun": return `Атака: −10% к попаданию; при попадании цель пропускает следующий ход.`;
     case "aoe": return `Площадная: все враги в радиусе ${a.radius ?? 1} (по Чебышёву) от выбранной цели получают урон ×${a.mult ?? 1} — бросок попадания отдельно по каждому.`;
     case "heal": return `Поддержка: лечит союзника (или себя) в радиусе ${HEAL_RANGE} на ${a.value ?? 15} HP.`;
@@ -1523,11 +1787,20 @@ async function aiTryAttack(unit){
                       .sort((a,b) => threatScore(b) - threatScore(a));
   if (!inRange.length) return false;
   const t = S.aiDiff === "easy" ? inRange[Math.floor(Math.random() * inRange.length)] : inRange[0];
-  const specials = unit.abilities.filter(a => ["venom","stun","charge","attack"].includes(a.kind) && canAfford(unit, a));
+  const specials = unit.abilities.filter(a => ["venom","stun","charge","attack","leech"].includes(a.kind) && canAfford(unit, a));
   const power = hasAbility(unit, "power_attack");
   const r = Math.random();
-  if (specials.length && r < (S.aiDiff === "easy" ? 0.25 : (S.aiDiff === "hard" ? 0.7 : 0.55))) await useAttackAbility(unit, specials[0], t);
-  else if (power && canAfford(unit, power) && (t.hp <= 12 || r < 0.25)) await useAttackAbility(unit, power, t);
+  const pickSpecial = () => {
+    const leechAb = specials.find(a => a.kind === "leech");
+    if (leechAb && unit.hp <= unit.maxHp * 0.55) return leechAb;
+    const stunAb = specials.find(a => a.kind === "stun");
+    if (stunAb && t.hp > unit.dmgMax && (hasAbility(t, "heal") || hasAbility(t, "aoe") || t.hp / t.maxHp > 0.6)) return stunAb;
+    const finisher = specials.find(a => a.kind === "attack" && (a.mult ?? 1) >= 1.3);
+    if (finisher && t.hp <= Math.max(12, unit.dmgMax * (finisher.mult ?? 1))) return finisher;
+    return specials[0];
+  };
+  if (specials.length && r < (S.aiDiff === "easy" ? 0.25 : (S.aiDiff === "hard" ? 0.7 : 0.55))) await useAttackAbility(unit, pickSpecial(), t);
+  else if (power && canAfford(unit, power) && (t.hp <= Math.max(14, Math.round((unit.dmgMin + unit.dmgMax) / 2)) || r < 0.25)) await useAttackAbility(unit, power, t);
   else await useAttackAbility(unit, null, t);
   return true;
 }
@@ -1551,7 +1824,7 @@ async function aiSupportAct(unit){
   if (he && canAfford(unit, he)){
     const hurt = allies.filter(a => a.hp < a.maxHp && rangeOk(unit, a, "heal") && (a.maxHp - a.hp) >= 8)
                        .sort((x,y) => x.hp/x.maxHp - y.hp/y.maxHp)[0];
-    if (hurt && hurt.hp / hurt.maxHp <= (S.aiDiff === "easy" ? 0.5 : (S.aiDiff === "hard" ? 0.75 : 0.65))){
+    if (hurt && (hurt.hp / hurt.maxHp <= (S.aiDiff === "easy" ? 0.5 : (S.aiDiff === "hard" ? 0.75 : 0.65)) || (hurt === unit && hurt.hp / hurt.maxHp <= 0.4))){
       await applyTargeted(unit, hurt, "heal", he);
       renderAll();
       await sleep(500);
@@ -1822,7 +2095,7 @@ function renderHud(){
     if (st) st.textContent = statusStr(u) !== "—" ? "⏳ " + statusStr(u) : "";
   }
   $("turnBanner").textContent = S.over ? "" :
-    (S.current ? `Ход: ${S.current.name}${S.current.control === "ai" ? " (ИИ)" : ""}` : "");
+    (S.current ? (S.current.control === "ai" ? `🤖 Ход: ${S.current.name} (ИИ)` : `⚔️ Ход: ${S.current.name}`) : "");
 }
 function bestTarget(unit){
   const list = foesOf(unit).filter(f => attackModifiers(unit, f).ok).sort((a,b) => a.hp - b.hp);
@@ -1833,11 +2106,18 @@ function renderControls(){
   const btnAttack = $("btnAttack"), btnMove = $("btnMove"),
         btnAI = $("btnAI"), btnEnd = $("btnEnd");
   const abBox = $("abilityBtns");
+  const hintEl = $("battleHint");
   abBox.innerHTML = "";
   $("passives").textContent = "";
   if (!manual){
     btnAttack.disabled = btnMove.disabled = btnAI.disabled = btnEnd.disabled = true;
     btnMove.classList.remove("active", "tgtactive");
+    if (hintEl){
+      if (S.over) hintEl.textContent = "";
+      else if (S.current && S.current.control === "ai") hintEl.textContent = `🤖 Ходит ${S.current.name} (ИИ) — следите за полем и журналом.`;
+      else if (S.current) hintEl.textContent = `⏳ ${S.current.name} перемещается…`;
+      else hintEl.textContent = "";
+    }
     return;
   }
   const bt = bestTarget(S.current);
@@ -1847,7 +2127,7 @@ function renderControls(){
     : "⚔ Атака";
   btnMove.disabled = S.mp <= 0;
   btnMove.classList.toggle("active", S.moveMode && !S.targetMode && S.mp > 0);
-  btnMove.textContent = S.moveMode && !S.targetMode ? `Ходим (${S.mp} MP)` : `Переместиться (${S.mp} MP)`;
+  btnMove.textContent = S.moveMode && !S.targetMode ? `🚶 Ходим (${S.mp} MP)` : `🚶 Переместиться (${S.mp} MP)`;
   btnAI.disabled = false;
   btnEnd.disabled = false;
   btnEnd.textContent = `Конец хода · действий: ${S.actionsLeft || 0}`;
@@ -1860,17 +2140,38 @@ function renderControls(){
     }
     if (!hasActions()) continue;
     const b = document.createElement("button");
-    b.className = "btn" + (S.targetMode && S.targetAbility === ab ? " tgtactive" : "");
+    b.className = "btn abilityBtn" + (S.targetMode && S.targetAbility === ab ? " tgtactive" : "");
     const cst = abilityCost(ab);
     const cdl = cdLeft(S.current, ab);
-    b.textContent = (ab.name || ABILITIES[ab.kind].name) + (cst > 0 ? ` · ${cst} ${resourceIconFor(S.current.resourceName)}` : "") + (ab.once ? " · 1 раз" : "") + (cdl > 0 ? ` ⏳${cdl}` : "");
-    if (!canAfford(S.current, ab)) b.disabled = true;
-    b.title = abilityDesc(ab);
+    const afford = canAfford(S.current, ab);
+    const abName = ab.name || ABILITIES[ab.kind].name;
+    let sub = abilityDesc(ab);
+    if (cst > 0) sub += ` · ${cst} ${resourceIconFor(S.current.resourceName)}`;
+    if (ab.once) sub += " · 1 раз за бой";
+    if (cdl > 0) sub += ` · ⏳ ещё ${cdl} ход(ов)`;
+    else if (!afford) sub += " · не хватает ресурса";
+    b.innerHTML = `<span class="abName">${escapeHtml(abName)}</span><span class="abSub">${escapeHtml(sub)}</span>`;
+    if (!afford) b.disabled = true;
+    b.title = sub;
     b.onclick = () => manualAbility(ab);
     abBox.appendChild(b);
   }
   $("passives").textContent = passives.join("  ·  ");
+  if (hintEl){
+    const u = S.current;
+    if (S.targetMode === "aoe") hintEl.textContent = "💥 Тапните по врагу — это центр взрыва. Тапните ещё раз по нему же, чтобы применить.";
+    else if (S.targetMode === "heal") hintEl.textContent = `💚 ${u.name}: тапните по союзнику в зелёной рамке, чтобы его вылечить.`;
+    else if (S.targetMode === "cleanse") hintEl.textContent = `🧹 ${u.name}: тапните по союзнику, с которого снять яд или ослабление.`;
+    else if (S.targetMode === "guard") hintEl.textContent = `🛡️ ${u.name}: тапните по союзнику рядом, чтобы прикрыть его.`;
+    else if (S.targetMode === "zone") hintEl.textContent = `🔥 ${u.name}: тапните по клетке, куда поставить зону.`;
+    else if (S.targetMode === "blink") hintEl.textContent = `✨ ${u.name}: тапните по подсвеченной клетке, чтобы прыгнуть туда.`;
+    else if (!hasActions()) hintEl.textContent = "Действий больше нет — можно ещё походить (если остались MP) или нажать «Конец хода».";
+    else if (bt) hintEl.textContent = `⚔️ ${u.name} может атаковать ${bt.name} (${attackModifiers(u, bt).chance}%) — тапните по врагу или кнопке «Атака». Зелёные точки — куда можно дойти.`;
+    else if (S.mp > 0) hintEl.textContent = "🚶 Нет врагов в досягаемости — подойдите ближе: тапните по зелёной клетке.";
+    else hintEl.textContent = "Ходов не осталось — нажмите «Конец хода».";
+  }
 }
+
 function renderAll(){ renderBoard(); renderHud(); renderControls(); }
 
 /* ================= Ручной ход ================= */
@@ -1943,10 +2244,13 @@ function initRulesUI(){
     if (df) $("diffSel").value = df;
     const ff = localStorage.getItem("battle_ff");
     if (ff !== null) $("ffChk").checked = ff === "1";
+    const mp = localStorage.getItem("battle_map");
+    if (mp) $("mapSel").value = mp;
   } catch {}
   $("winModeSel").addEventListener("change", e => { try { localStorage.setItem("battle_winmode", e.target.value); } catch {} });
   $("diffSel").addEventListener("change", e => { try { localStorage.setItem("battle_diff", e.target.value); } catch {} });
   $("ffChk").addEventListener("change", e => { try { localStorage.setItem("battle_ff", e.target.checked ? "1" : "0"); } catch {} });
+  $("mapSel").addEventListener("change", e => { try { localStorage.setItem("battle_map", e.target.value); } catch {} });
   $("tutBtn").addEventListener("click", startTutorial);
   $("coachNext").addEventListener("click", () => {
     if (TUTOR.step === 0){ TUTOR.step = 1; tutorShow(); }
@@ -1964,6 +2268,7 @@ function abilityAttackOpts(att, ability){
   if (kind === "charge") return {accMod: ability.accMod ?? -10, dmgMult: ability.mult ?? 1.4, knockback:ability.knockback || 0, rider:{status:"weakened", label:"Ослабление"}, label:name};
   if (kind === "venom") return {accMod: ability.accMod ?? 0, dmgMult: ability.mult ?? 1, knockback:ability.knockback || 0, rider:{status:"poison", label:`Яд ${ability.value ?? 3}/ход`}, label:name};
   if (kind === "stun") return {accMod: ability.accMod ?? -10, dmgMult: ability.mult ?? 1, knockback:0, rider:{status:"stun", label:"Оглушение"}, label:name};
+  if (kind === "leech") return {accMod: ability.accMod ?? -5, dmgMult: ability.mult ?? 1, knockback: ability.knockback || 0, rider:null, label:name, leechPct: ability.value ?? 50};
   if (kind === "attack") return {accMod:(ability.accMod || 0) + modOf(att, "INT") * 2, dmgMult:ability.mult ?? 1, dmgFlat: modOf(att, "INT"), knockback:ability.knockback || 0, rider:ability.rider || null, label:name};
   return {accMod:0, dmgMult:1, knockback:0, rider:null, label:name};
 }
@@ -2007,13 +2312,11 @@ function openForecast(ability, target){
   const cost = ability ? abilityCost(ability) : 0;
   $("fcTitle").innerHTML = `<b>${escapeHtml(u.name)}</b> → <b>${escapeHtml(target.name)}</b>${ability ? ` <span class="abkind">${escapeHtml(f.opts.label)}</span>` : ""}`;
   let rows = f.parts.map(([k,v]) => `<div><span>${escapeHtml(k)}</span><b>${escapeHtml(v)}</b></div>`).join("");
-  rows += `<div><span>Шанс попадания</span><b>${f.chance}%</b></div>`;
-  rows += `<div><span>Урон (после брони)</span><b>${f.finMin}–${f.finMax}</b></div>`;
-  rows += `<div><span>Крит</span><b>${f.crit}%</b></div>`;
   if (f.opts.knockback) rows += `<div><span>Отброс</span><b>${f.opts.knockback} кл.</b></div>`;
   if (f.opts.rider) rows += `<div><span>Эффект при попадании</span><b>${escapeHtml(f.opts.rider.label || f.opts.rider.status || "")}</b></div>`;
+  if (f.opts.leechPct) rows += `<div><span>Вампиризм</span><b>лечит на ${f.opts.leechPct}% урона</b></div>`;
   if (cost > 0) rows += `<div><span>Стоимость</span><b>${cost} ${resourceIconFor(u.resourceName)} ${escapeHtml(u.resourceName)}</b></div>`;
-  $("fcBody").innerHTML = `<div class="statgrid">${rows}</div>`;
+  $("fcBody").innerHTML = `<div class="fcHero"><div><div class="big">${f.chance}%</div><div class="cap">шанс попасть</div></div><div><div class="big">${f.finMin}–${f.finMax}</div><div class="cap">урон после брони</div></div><div><div class="big">${f.crit}%</div><div class="cap">крит</div></div></div><div class="statgrid">${rows}</div>`;
   $("fcConfirm").textContent = ability ? `⚔ Применить: ${f.opts.label}` : "⚔ Нанести удар";
   $("forecastBox").hidden = false;
 }
@@ -2309,6 +2612,7 @@ function defaultAbility(kind){
   if (kind === "self_buff"){ ab.status = {status:"focus", label:"Фокус", rounds:2, accMod:-10, dodgeMod:0, power:0}; }
   if (kind === "blink"){ ab.range = 3; }
   if (kind === "zone"){ ab.zoneKind = "fire"; ab.value = 3; ab.rounds = 2; ab.range = 5; }
+  if (kind === "leech"){ ab.accMod = -5; ab.mult = 1; ab.value = 50; }
   const dcd = DEFAULT_CDS[kind] || 0;
   if (dcd > 0) ab.cd = dcd;
   return ab;
@@ -2329,6 +2633,7 @@ const AB_PARAM_SPEC = {
   blink:[["range","радиус"],["cost","цена"],["cd","КД"]],
   zone:[["value","сила"],["rounds","ходы"],["range","радиус"],["cost","цена"],["cd","КД"]],
   aura:[["value","сила"]],
+  leech:[["accMod","точн. Δ"],["mult","урон ×"],["value","лечение %"],["cost","цена"],["cd","КД"]],
 };
 const AB_PARAM_DEFAULTS = {
   power_attack:{accMod:-25, mult:1.5, knockback:0, cost:20, cd:2},
@@ -2346,6 +2651,7 @@ const AB_PARAM_DEFAULTS = {
   blink:{range:3, cost:25, cd:2},
   zone:{value:3, rounds:2, range:5, cost:20, cd:2},
   aura:{value:8},
+  leech:{accMod:-5, mult:1, value:50, cost:20, cd:2},
 };
 function abilityParamsHTML(kind){
   const dflt = AB_PARAM_DEFAULTS[kind] || {};
@@ -2483,6 +2789,7 @@ function collectConstructor(){
   };
 }
 function renderConstructorPreview(){
+  updateAbilitiesCount();
   const p = collectConstructor();
   const ds = deriveStats(p);
   const fmtScore = (label, v) => { const mm = Math.floor(((v || 10) - 10) / 2); return [label, `${v || 10} (${mm >= 0 ? "+" : ""}${mm})`]; };
@@ -2494,16 +2801,14 @@ function renderConstructorPreview(){
     ["Ход (MP)", p.move], ["Инициатива", ds.init],
     ["Дальность", rangeTxt],
     ["Ресурс", resourceIconFor(p.resourceName) + " " + p.resourceName],
-    fmtScore("Сила", p.scores && p.scores.STR), fmtScore("Ловкость", p.scores && p.scores.DEX),
-    fmtScore("Телосложение", p.scores && p.scores.CON), fmtScore("Интеллект", p.scores && p.scores.INT),
-    fmtScore("Мудрость", p.scores && p.scores.WIS), fmtScore("Харизма", p.scores && p.scores.CHA),
   ];
   const abs = p.abilities.length
     ? p.abilities.map(a => `<div class="abcard"><b>${escapeHtml(a.name || ABILITIES[a.kind].name)}</b><span class="abkind">${KIND_TAGS[a.kind] || ""}${abilityCost(a) > 0 ? " · " + abilityCost(a) + " " + resourceIconFor(p.resourceName) : ""}${(a.cd ?? DEFAULT_CDS[a.kind] ?? 0) > 0 ? " · КД " + (a.cd ?? DEFAULT_CDS[a.kind]) : ""}${a.once ? " · 1 раз за бой" : ""}</span><p>${escapeHtml(abilityDetailText(a))}</p></div>`).join("")
     : `<div class="abcard"><p>Без активных способностей — полагается на обычную атаку. Отметьте способности выше.</p></div>`;
   $("c-preview").innerHTML = `
-    <div style="text-align:center;margin:6px 0 2px"><span class="sym n" style="width:44px;height:44px;font-size:20px">${escapeHtml(p.symbol)}</span></div>
-    <h2 style="text-align:center;margin:4px 0 2px;font-family:var(--font-head)">${escapeHtml(p.name)}</h2>
+    <div class="previewHero"><span class="sym n bigSym">${escapeHtml(p.symbol)}</span>
+    <h2>${escapeHtml(p.name)}</h2>
+    <div class="previewSummary">${escapeHtml(rangeTxt)} · HP ${ds.maxHp} · урон ${ds.dmgMin}–${ds.dmgMax} · точность ${ds.accuracy}%</div></div>
     <div class="statgrid">${stats.map(([k,v]) => `<div><span>${escapeHtml(k)}</span><b>${escapeHtml(String(v))}</b></div>`).join("")}</div>
     <h3 class="codexH">Способности</h3>
     ${abs}`;
@@ -2623,6 +2928,38 @@ function fillConstructorFromPreset(){
     : "📋 Загружен пресет — правки сохранятся как новый боец в «Свои».";
   renderConstructorPreview();
 }
+const CONSTRUCTOR_TEMPLATES = {
+  tank:    {name:"Страж", symbol:"🛡️", hpBase:28, scores:{STR:16,DEX:10,CON:17,INT:8,WIS:12,CHA:12}, acc:62, dmin:7, dmax:12, armor:5, dodge:4, crit:8, move:4, init:3, range:1, minRange:0, resource:"Стойкость"},
+  striker: {name:"Дуэлянт", symbol:"🪓", hpBase:18, scores:{STR:16,DEX:13,CON:14,INT:8,WIS:10,CHA:10}, acc:68, dmin:9, dmax:15, armor:2, dodge:8, crit:14, move:5, init:4, range:1, minRange:0, resource:"Стойкость"},
+  archer:  {name:"Лучник", symbol:"🏹", hpBase:8, scores:{STR:12,DEX:17,CON:12,INT:10,WIS:14,CHA:9}, acc:70, dmin:7, dmax:12, armor:1, dodge:10, crit:16, move:6, init:5, range:7, minRange:2, resource:"Выносливость"},
+  caster:  {name:"Маг", symbol:"🔮", hpBase:4, scores:{STR:8,DEX:12,CON:10,INT:17,WIS:13,CHA:11}, acc:68, dmin:10, dmax:18, armor:0, dodge:8, crit:13, move:4, init:5, range:6, minRange:2, resource:"Мана"},
+  support: {name:"Жрец", symbol:"✝️", hpBase:8, scores:{STR:10,DEX:11,CON:13,INT:12,WIS:17,CHA:13}, acc:63, dmin:6, dmax:10, armor:2, dodge:9, crit:9, move:5, init:5, range:5, minRange:1, resource:"Мана"},
+  assassin:{name:"Ассасин", symbol:"🗡️", hpBase:10, scores:{STR:11,DEX:17,CON:12,INT:11,WIS:9,CHA:14}, acc:70, dmin:7, dmax:12, armor:1, dodge:18, crit:20, move:6, init:6, range:1, minRange:0, resource:"Токсин"},
+};
+function updateAbilitiesCount(){
+  const el = $("c-abCount");
+  if (!el) return;
+  const n = document.querySelectorAll("#c-abilities .abchk:checked").length;
+  el.textContent = `(выбрано ${n} из 4)`;
+  el.classList.toggle("full", n >= 4);
+}
+function applyConstructorTemplate(key){
+  const t = CONSTRUCTOR_TEMPLATES[key];
+  if (!t) return;
+  const set = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
+  const nameEl = document.getElementById("c-name");
+  if (nameEl && (!nameEl.value.trim() || nameEl.value.trim() === "Воин")) nameEl.value = t.name;
+  set("c-symbol", t.symbol);
+  set("c-hpbase", t.hpBase);
+  set("c-acc", t.acc); set("c-dmin", t.dmin); set("c-dmax", t.dmax);
+  set("c-armor", t.armor); set("c-dodge", t.dodge); set("c-crit", t.crit);
+  set("c-move", t.move); set("c-init", t.init); set("c-range", t.range); set("c-minrange", t.minRange);
+  set("c-str", t.scores.STR); set("c-dex", t.scores.DEX); set("c-con", t.scores.CON);
+  set("c-int", t.scores.INT); set("c-wis", t.scores.WIS); set("c-cha", t.scores.CHA);
+  set("c-resource", t.resource);
+  $("c-msg").textContent = "Роль применена — теперь выберите способности ниже и сохраните бойца.";
+  renderConstructorPreview();
+}
 function initConstructor(){
   $("c-abilities").innerHTML = AB_KINDS.map(k =>
     `<div class="abitem"><label><input type="checkbox" class="abchk" value="${k}">
@@ -2633,12 +2970,36 @@ function initConstructor(){
   $("c-save").addEventListener("click", saveConstructor);
   $("c-delete").addEventListener("click", deleteConstructorCustom);
   $("c-random").addEventListener("click", randomizeConstructor);
+  const toTeam = $("c-toTeam");
+  if (toTeam) toTeam.addEventListener("click", () => { saveConstructor(); switchMainTab("teams"); });
+  const tplRow = $("tplRow");
+  if (tplRow) tplRow.addEventListener("click", e => {
+    const b = e.target.closest("[data-tpl]");
+    if (!b) return;
+    applyConstructorTemplate(b.dataset.tpl);
+  });
+  const symRow = $("symRow");
+  if (symRow) symRow.addEventListener("click", e => {
+    const b = e.target.closest("[data-sym]");
+    if (!b) return;
+    const inp = document.getElementById("c-symbol");
+    if (inp) inp.value = b.dataset.sym;
+    renderConstructorPreview();
+  });
   $("c-abilities").addEventListener("change", e => {
     const chk = e.target.closest(".abchk");
     if (!chk) return;
     const item = chk.closest(".abitem");
     const pbox = item ? item.querySelector(".abparams") : null;
+    if (chk.checked && document.querySelectorAll("#c-abilities .abchk:checked").length > 4){
+      chk.checked = false;
+      if (pbox) pbox.hidden = true;
+      $("c-msg").textContent = "Можно выбрать не больше 4 способностей — сначала уберите одну.";
+      updateAbilitiesCount();
+      return;
+    }
     if (pbox) pbox.hidden = !chk.checked;
+    updateAbilitiesCount();
     renderConstructorPreview();
   });
   const updMods = () => {
@@ -2655,8 +3016,10 @@ function initConstructor(){
   $("constructorScr").addEventListener("input", () => { updMods(); renderConstructorPreview(); });
   initMainTabs();
   updMods();
+  updateAbilitiesCount();
   renderConstructorPreview();
 }
+
 function builderHTML(prefix){
   const baseOpts = allPresets().map((p, i) => `<option value="${i}">${escapeHtml(p.name)}</option>`).join("");
   const abChecks = AB_KINDS.map(k =>
@@ -2700,24 +3063,80 @@ function builderHTML(prefix){
 }
 const sideSlots = {A:[], B:[]};
 let slotSeq = 0;
+function presetBySelValue(sel){
+  const list = allPresets();
+  if (sel === "random") return null;
+  return list[parseInt(sel, 10)] || list[0] || null;
+}
 function slotCardHTML(prefix, side){
   return `<div class="card slotcard" id="slot-${prefix}">
-    <div class="slothead"><b>${side === "A" ? "🔵 Боец" : "🔴 Боец"}</b>
-      <button type="button" class="delbtn" data-del="${prefix}">✕</button></div>
-    <label>Боец</label>
-    <select id="preset-${prefix}">${presetOptionsHTML()}</select>
-    <label>Управление</label>
-    <select id="control-${prefix}">
+    <div class="slotTop">
+      <div class="slotSym" data-slot-sym>?</div>
+      <div class="slotWho">
+        <div class="slotName" data-slot-name>Боец</div>
+        <div class="slotShort" data-slot-short></div>
+      </div>
+      <button type="button" class="slotDel" data-del="${prefix}" title="Убрать бойца">✕</button>
+    </div>
+    <select id="preset-${prefix}" class="hiddenSel">${presetOptionsHTML()}</select>
+    <select id="control-${prefix}" class="hiddenSel">
       <option value="player">Игрок (вручную)</option>
       <option value="ai">ИИ</option>
     </select>
-    <label>Уровень</label>
-    <select id="tier-${prefix}">
+    <select id="tier-${prefix}" class="hiddenSel">
       <option value="1">⭐ Базовый (1)</option>
-      <option value="2" selected>⭐⭐ Продвинутый (2)</option>
+      <option value="2" selected>⭐⭐ Сильный (2)</option>
       <option value="3">⭐⭐⭐ Элитный (3)</option>
     </select>
+    <button type="button" class="btn slotPick" data-pick="${prefix}">👤 Выбрать бойца</button>
+    <div class="segLabel">Управление</div>
+    <div class="seg" data-seg-control="${prefix}">
+      <button type="button" class="segBtn" data-v="player">👤 Игрок</button>
+      <button type="button" class="segBtn" data-v="ai">🤖 ИИ</button>
+    </div>
+    <div class="segLabel">Уровень силы</div>
+    <div class="seg" data-seg-tier="${prefix}">
+      <button type="button" class="segBtn" data-v="1">⭐ База</button>
+      <button type="button" class="segBtn" data-v="2">⭐⭐ Сильный</button>
+      <button type="button" class="segBtn" data-v="3">⭐⭐⭐ Элитный</button>
+    </div>
   </div>`;
+}
+function syncSlotSeg(prefix){
+  const card = document.getElementById("slot-" + prefix);
+  if (!card) return;
+  const ctl = document.getElementById("control-" + prefix);
+  const tierSel = document.getElementById("tier-" + prefix);
+  card.querySelectorAll("[data-seg-control] .segBtn").forEach(b => {
+    b.classList.toggle("sel", ctl && b.dataset.v === ctl.value);
+  });
+  card.querySelectorAll("[data-seg-tier] .segBtn").forEach(b => {
+    b.classList.toggle("sel", tierSel && b.dataset.v === tierSel.value);
+  });
+}
+function refreshSlotPreview(prefix){
+  const card = document.getElementById("slot-" + prefix);
+  if (!card) return;
+  const selEl = document.getElementById("preset-" + prefix);
+  const tierSel = document.getElementById("tier-" + prefix);
+  const tier = tierSel ? (parseInt(tierSel.value, 10) || 2) : 2;
+  const p = presetBySelValue(selEl ? selEl.value : "0");
+  const symEl = card.querySelector("[data-slot-sym]");
+  const nameEl = card.querySelector("[data-slot-name]");
+  const shortEl = card.querySelector("[data-slot-short]");
+  if (!p){
+    if (symEl) symEl.textContent = "🎲";
+    if (nameEl) nameEl.textContent = "Случайный боец";
+    if (shortEl) shortEl.textContent = "Выберется случайно при старте боя";
+  } else {
+    const ds = deriveStats(p);
+    const tm = TIER_MULT[tier] || TIER_MULT[2];
+    if (symEl) symEl.textContent = p.symbol || "?";
+    if (nameEl) nameEl.textContent = p.name || "Боец";
+    if (shortEl) shortEl.textContent =
+      `HP ${Math.round(ds.maxHp * tm.hp)} · урон ${Math.round(ds.dmgMin * tm.dmg)}–${Math.round(ds.dmgMax * tm.dmg)} · ${p.range <= 1 ? "мили" : "дальность " + p.range} · ${p.group || ""}`;
+  }
+  syncSlotSeg(prefix);
 }
 function addSlot(side, presetIdx){
   if (sideSlots[side].length >= 4) return;
@@ -2729,20 +3148,25 @@ function addSlot(side, presetIdx){
   const card = tmp.children[0];
   host.appendChild(card);
   document.getElementById("control-" + prefix).value = side === "A" ? "player" : "ai";
+  const tierEl = document.getElementById("tier-" + prefix);
+  if (tierEl) tierEl.value = "2";
   if (presetIdx !== undefined) document.getElementById("preset-" + prefix).value = String(presetIdx);
-  document.getElementById("preset-" + prefix).addEventListener("change", e => {
-    if (e.target.value === "custom") document.getElementById("builder-" + prefix).open = true;
-  });
-  card.querySelectorAll(".abchk").forEach(ch => {
-    ch.addEventListener("change", () => {
-      const item = ch.closest(".abitem");
-      const pbox = item ? item.querySelector(".abparams") : null;
-      if (pbox) pbox.hidden = !ch.checked;
+  document.getElementById("preset-" + prefix).addEventListener("change", () => refreshSlotPreview(prefix));
+  card.querySelector("[data-pick]").addEventListener("click", () => openFighterPicker(prefix, side));
+  card.querySelectorAll("[data-seg-control] .segBtn").forEach(b => {
+    b.addEventListener("click", () => {
+      document.getElementById("control-" + prefix).value = b.dataset.v;
+      refreshSlotPreview(prefix);
     });
   });
-  const loadBaseBtn = document.getElementById("b" + prefix + "-loadbase");
-  if (loadBaseBtn) loadBaseBtn.addEventListener("click", () => fillBuilderFromPreset(prefix));
+  card.querySelectorAll("[data-seg-tier] .segBtn").forEach(b => {
+    b.addEventListener("click", () => {
+      document.getElementById("tier-" + prefix).value = b.dataset.v;
+      refreshSlotPreview(prefix);
+    });
+  });
   card.querySelector("[data-del]").addEventListener("click", () => removeSlot(side, prefix));
+  refreshSlotPreview(prefix);
   updateSideHeads();
 }
 function removeSlot(side, prefix){
@@ -2765,6 +3189,92 @@ function updateSideHeads(){
     }
   }
 }
+/* ================= Выбор бойца карточками ================= */
+let pickerPrefix = null, pickerSide = null, pickerFilter = "Все", pickerQuery = "";
+const PICKER_GROUPS = ["Все","Фэнтези","Киберпанк","Свои","Случайный"];
+function openFighterPicker(prefix, side){
+  pickerPrefix = prefix; pickerSide = side;
+  $("fpTitle").textContent = side === "A" ? "🔵 Выберите синего бойца" : "🔴 Выберите красного бойца";
+  const search = $("fpSearch");
+  if (search){ search.value = ""; }
+  pickerQuery = "";
+  renderFighterPicker();
+  $("pickerOverlay").hidden = false;
+  $("pickerOverlay").scrollTop = 0;
+}
+function closeFighterPicker(){
+  $("pickerOverlay").hidden = true;
+  pickerPrefix = null; pickerSide = null;
+}
+function renderFighterPicker(){
+  $("fpFilters").innerHTML = PICKER_GROUPS.map(g =>
+    `<button type="button" class="fchip${g === pickerFilter ? " sel" : ""}" data-g="${escapeHtml(g)}">${escapeHtml(g)}</button>`).join("");
+  const list = allPresets();
+  let cards = "";
+  if (pickerFilter === "Все" || pickerFilter === "Случайный"){
+    if (!pickerQuery || "случайный боец".includes(pickerQuery)){
+      cards += `<button type="button" class="fcard" data-pickval="random"><span class="fSym">🎲</span><span class="fName">Случайный боец</span><span class="fGrp">Сюрприз</span><span class="fQuick">Боец выберется случайно при старте боя</span></button>`;
+    }
+  }
+  if (pickerFilter !== "Случайный"){
+    list.forEach((p, i) => {
+      if (pickerFilter !== "Все" && (p.group || "") !== pickerFilter) return;
+      if (pickerQuery && !(p.name || "").toLowerCase().includes(pickerQuery)) return;
+      const ds = deriveStats(p);
+      const rangeTxt = p.range <= 1 ? "мили" : `дальность ${p.range}`;
+      const abs = (p.abilities || []).map(a => escapeHtml(a.name || ABILITIES[a.kind].name)).join(", ") || "без способностей";
+      cards += `<button type="button" class="fcard" data-pickval="${i}"><span class="fSym">${escapeHtml(p.symbol)}</span><span class="fName">${escapeHtml(p.name)}</span><span class="fGrp">${escapeHtml(p.group || "")}</span><span class="fQuick">HP ${ds.maxHp} · урон ${ds.dmgMin}–${ds.dmgMax} · ${rangeTxt}<br>${abs}</span></button>`;
+    });
+  }
+  $("fpGrid").innerHTML = cards || `<div class="hint">Никого не нашлось. Попробуйте другой запрос или фильтр.</div>`;
+}
+function initFighterPicker(){
+  const ov = $("pickerOverlay");
+  if (!ov || ov.dataset.bound) return;
+  ov.dataset.bound = "1";
+  $("fpClose").addEventListener("click", closeFighterPicker);
+  $("fpSearch").addEventListener("input", e => {
+    pickerQuery = (e.target.value || "").trim().toLowerCase();
+    renderFighterPicker();
+  });
+  $("fpFilters").addEventListener("click", e => {
+    const b = e.target.closest("[data-g]");
+    if (!b) return;
+    pickerFilter = b.dataset.g;
+    renderFighterPicker();
+  });
+  $("fpGrid").addEventListener("click", e => {
+    const b = e.target.closest("[data-pickval]");
+    if (!b || !pickerPrefix) return;
+    const sel = document.getElementById("preset-" + pickerPrefix);
+    if (sel) sel.value = b.dataset.pickval;
+    refreshSlotPreview(pickerPrefix);
+    closeFighterPicker();
+  });
+}
+let setupShortcutsBound = false;
+function setAllControls(aVal, bVal){
+  for (const p of sideSlots.A){
+    const el = document.getElementById("control-" + p);
+    if (el) el.value = aVal;
+    refreshSlotPreview(p);
+  }
+  for (const p of sideSlots.B){
+    const el = document.getElementById("control-" + p);
+    if (el) el.value = bVal;
+    refreshSlotPreview(p);
+  }
+}
+function initSetupShortcuts(){
+  initFighterPicker();
+  if (setupShortcutsBound) return;
+  setupShortcutsBound = true;
+  const bind = (id, fn) => { const el = $(id); if (el) el.addEventListener("click", fn); };
+  bind("ctlAllPlayer", () => setAllControls("player", "player"));
+  bind("ctlAllAI", () => setAllControls("ai", "ai"));
+  bind("ctlMeVsAI", () => setAllControls("player", "ai"));
+}
+
 function buildSetup(){
   slotSeq = 0;
   sideSlots.A.length = 0; sideSlots.B.length = 0;
@@ -2781,6 +3291,8 @@ function buildSetup(){
   addSlot("A", 0); addSlot("A", 8);
   addSlot("B", 4); addSlot("B", 9);
   updateSideHeads();
+  initFighterPicker();
+  initSetupShortcuts();
 }
 function numVal(id, def, lo, hi){
   const v = parseInt(document.getElementById(id).value, 10);
@@ -2826,6 +3338,8 @@ function startBattleWithUnits(units){
   S.winMode = winSel ? winSel.value : (S.winMode || "elim");
   S.friendlyFire = ffChkEl ? ffChkEl.checked : true;
   S.aiDiff = diffSelEl ? diffSelEl.value : "normal";
+  const mapSelEl = $("mapSel");
+  if (mapSelEl && mapSelEl.value) S.mapStyle = mapSelEl.value;
   switchMainTab("teams");
   CELLFX.clear();
   const capA = units.find(u => u.side === "A"), capB = units.find(u => u.side === "B");
@@ -2894,6 +3408,7 @@ function applySlotsSnapshot(snap){
       if (ctl) ctl.value = e.control === "ai" ? "ai" : "player";
       const tierSel = document.getElementById("tier-" + prefix);
       if (tierSel && e.tier) tierSel.value = String(e.tier);
+      refreshSlotPreview(prefix);
     });
     if (!sideSlots[side].length) addSlot(side, 0);
   }
@@ -3159,7 +3674,7 @@ function renderAbilitiesCatalog(){
     `<div class="mechanic"><b>${escapeHtml(STATUS_NAMES[k])}</b><p>${escapeHtml(STATUS_DESCRIPTIONS[k] || "")}</p></div>`).join("");
   $("codexAbilitiesView").innerHTML = `
     <h3 class="codexH">✨ Способности (виды)</h3>
-    <p class="hint">Каждый боец может иметь до 3 активных способностей этих видов. Способности тратят ресурс бойца (мана, энергия и т.д.) — он восстанавливается в бою. Обычная атака бесплатна.</p>
+    <p class="hint">У конструктора — до 4 способностей, у готовых бойцов набор зависит от уровня (⭐–⭐⭐⭐). Способности тратят ресурс бойца (мана, энергия и т.д.) — он восстанавливается в бою. Обычная атака бесплатна.</p>
     ${abCards}
     <h3 class="codexH">⏳ Статусы</h3>
     ${stCards}
