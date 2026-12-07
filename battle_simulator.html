@@ -435,6 +435,12 @@
   @media (max-width:520px){
     .maintab{font-size:12.5px;padding:8px 2px;letter-spacing:0}
   }
+  .eqRow{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:10px}
+  .eqBtn{min-height:48px;padding:7px 6px;border-radius:10px;border:1px solid var(--line);background:var(--panel3);color:var(--txt);font-size:12px;line-height:1.25;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+  .eqBtn:active{transform:scale(.97)}
+  .eqBtn .eqIcon{font-size:17px;line-height:1}
+  .eqBtn .eqName{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #itemPickerOverlay{position:fixed;inset:0;background:var(--bg);z-index:60;overflow-y:auto;padding:8px 12px 40px;animation:fadeIn .18s ease both}
   @media (min-width:760px){
     .fighterGrid{grid-template-columns:repeat(3,1fr);}
     .codexGrid{grid-template-columns:repeat(3,1fr);}
@@ -527,6 +533,13 @@
           </select>
         </div>
       </div>
+      <label>Снаряжение ИИ-юнитов</label>
+      <select id="eqAiMode">
+        <option value="templates" selected>📋 Готовые шаблоны под бойца</option>
+        <option value="random">🎲 Случайные предметы</option>
+        <option value="none">🚫 Без снаряжения</option>
+      </select>
+      <p class="hint" style="margin-top:4px">Для управляемых вами бойцов снаряжение выбирается карточками на его слоте выше. ИИ получает снаряжение по этому режиму.</p>
       <label>🎬 Анимации боя</label>
       <select id="animSel">
         <option value="1">Полные</option>
@@ -734,6 +747,7 @@
       <label class="checkrow"><input type="checkbox" id="setForecast" checked> Прогноз атаки перед ударом</label>
       <label class="checkrow"><input type="checkbox" id="setHints" checked> Подсказки действий в бою</label>
       <label class="checkrow"><input type="checkbox" id="setLog" checked> Показывать журнал боя</label>
+      <label class="checkrow"><input type="checkbox" id="setHideEnemy"> Скрывать снаряжение и способности врагов (ИИ)</label>
       <p class="hint">Остальные правила боя — условие победы, сложность ИИ, карта боя, дружественный огонь и скорость анимаций — настраиваются на экране «Команды» перед стартом боя.</p>
     </div>
 
@@ -775,7 +789,7 @@
       <div id="codexListView">
         <div class="chiprow" id="codexTabs">
           <button type="button" class="fchip sel" data-tab="fighters">🥷 Бойцы</button>
-          <button type="button" class="fchip" data-tab="abilities">✨ Способности и статусы</button>
+          <button type="button" class="fchip" data-tab="abilities">✨ Способности, статусы и предметы</button>
         </div>
         <div id="codexFightersView">
         <input type="text" id="codexSearch" placeholder="🔎 Поиск бойца по имени...">
@@ -806,6 +820,21 @@
     <div class="btnrow">
       <button type="button" class="btn good" id="fcConfirm" style="flex:1 1 100%">⚔ Нанести удар</button>
       <button type="button" class="btn" id="fcCancel" style="flex:1 1 100%">✕ Отмена</button>
+    </div>
+  </div>
+
+  <!-- ============ ВЫБОР ПРЕДМЕТА ============ -->
+  <div id="itemPickerOverlay" hidden>
+    <div class="pickerInner">
+      <div class="codexTop">
+        <button type="button" class="btn mini" id="ipClose">← Назад</button>
+        <b id="ipTitle">Выберите предмет</b>
+        <span style="width:70px"></span>
+      </div>
+      <p class="hint" id="ipHint"></p>
+      <input type="text" id="ipSearch" placeholder="🔎 Поиск предмета...">
+      <div class="chiprow" id="ipFilters"></div>
+      <div class="fighterGrid" id="ipGrid"></div>
     </div>
   </div>
 
@@ -923,6 +952,7 @@ function abilityCost(ab){ return ab && typeof ab.cost === "number" ? ab.cost : (
 function canAfford(u, ab){
   if ((u.resource || 0) < abilityCost(ab)) return false;
   if (cdLeft(u, ab) > 0) return false;
+  if (ab && ab.charges !== undefined && ab.charges <= 0) return false;
   if (ab && ab.once && u.usedOnce){
     const i = u.abilities.indexOf(ab);
     if (i >= 0 && u.usedOnce[i]) return false;
@@ -930,6 +960,10 @@ function canAfford(u, ab){
   return true;
 }
 function spendResource(u, ab){
+  if (ab && ab.charges !== undefined && ab.charges <= 0){
+    log(`${u.name}: заряды предмета «${ab.name || ABILITIES[ab.kind].name}» закончились.`, "sys");
+    return false;
+  }
   const c = abilityCost(ab);
   if (c > 0){
     if ((u.resource || 0) < c){
@@ -938,6 +972,7 @@ function spendResource(u, ab){
     }
     u.resource -= c;
   }
+  if (ab && ab.charges !== undefined) ab.charges--;
   setCd(u, ab);
   if (ab && ab.once){
     if (!u.usedOnce) u.usedOnce = {};
@@ -1149,6 +1184,174 @@ for (const p of PRESETS){
   if (mageAoe) mageAoe.mult = 0.9;
 }
 
+/* ================= Предметы и снаряжение ================= */
+const RARITY_INFO = {
+  common:{name:"Обычный", color:"#9a9a9a"},
+  rare:{name:"Редкий", color:"#4a90d9"},
+  epic:{name:"Эпический", color:"#a06bd9"},
+  legendary:{name:"Легендарный", color:"#e8933a"}
+};
+const ITEMS = [
+  {id:"w_sword_short",name:"Короткий меч",icon:"⚔️",slot:"weapon",group:"Фэнтези",rarity:"common",tier:1,weaponType:"melee",range:1,minRange:0,mods:{dmgMin:2,dmgMax:2}},
+  {id:"w_bow_short",name:"Лук новичка",icon:"🏹",slot:"weapon",group:"Фэнтези",rarity:"common",tier:1,weaponType:"ranged",range:5,minRange:1,mods:{dmgMin:2,dmgMax:2}},
+  {id:"w_sword_long",name:"Длинный меч",icon:"🗡️",slot:"weapon",group:"Фэнтези",rarity:"rare",tier:2,weaponType:"melee",range:1,minRange:0,mods:{dmgMin:4,dmgMax:4,accuracy:3}},
+  {id:"w_bow_long",name:"Длинный лук",icon:"🎯",slot:"weapon",group:"Фэнтези",rarity:"rare",tier:2,weaponType:"ranged",range:7,minRange:2,mods:{dmgMin:4,dmgMax:4,accuracy:3}},
+  {id:"w_axe",name:"Секира",icon:"🪓",slot:"weapon",group:"Фэнтези",rarity:"rare",tier:2,weaponType:"melee",range:1,minRange:0,mods:{dmgMin:5,dmgMax:6,accuracy:-2},special:{kind:"charge",name:"Удар секиры",accMod:-10,mult:1.3,knockback:1}},
+  {id:"w_pistol",name:"Пистолет",icon:"🔫",slot:"weapon",group:"Киберпанк",rarity:"rare",tier:2,weaponType:"ranged",range:6,minRange:1,mods:{dmgMin:5,dmgMax:5,accuracy:2}},
+  {id:"w_staff",name:"Посох мага",icon:"🪄",slot:"weapon",group:"Фэнтези",rarity:"epic",tier:3,weaponType:"magic",range:6,minRange:2,mods:{dmgMin:5,dmgMax:6,accuracy:4},special:{kind:"attack",name:"Арканный разряд",accMod:0,mult:1.2}},
+  {id:"w_hammer",name:"Молот войны",icon:"🔨",slot:"weapon",group:"Фэнтези",rarity:"epic",tier:3,weaponType:"melee",range:1,minRange:0,mods:{dmgMin:7,dmgMax:8},special:{kind:"power_attack",name:"Молот войны",accMod:-15,mult:1.4}},
+  {id:"w_blade_grave",name:"Клинок могилы",icon:"☠️",slot:"weapon",group:"Фэнтези",rarity:"epic",tier:3,weaponType:"melee",range:1,minRange:0,mods:{dmgMin:4,dmgMax:5},special:{kind:"venom",name:"Могильный яд",value:3}},
+  {id:"w_sniper",name:"Снайперская винтовка",icon:"🔭",slot:"weapon",group:"Киберпанк",rarity:"epic",tier:3,weaponType:"ranged",range:10,minRange:4,mods:{dmgMin:8,dmgMax:9,accuracy:2,crit:5}},
+  {id:"w_dawn",name:"Клинок «Рассвет»",icon:"🌅",slot:"weapon",group:"Фэнтези",rarity:"legendary",tier:3,weaponType:"melee",range:1,minRange:0,mods:{dmgMin:8,dmgMax:9,accuracy:5},special:{kind:"leech",name:"Рассветный удар",value:40,accMod:-5,mult:1}},
+  {id:"w_storm",name:"«Гроза» — плазменная пушка",icon:"⚡",slot:"weapon",group:"Киберпанк",rarity:"legendary",tier:3,weaponType:"magic",range:7,minRange:1,mods:{dmgMin:9,dmgMax:10,accuracy:2},special:{kind:"attack",name:"Плазменный выстрел",accMod:-5,mult:1.3}},
+  {id:"a_leather",name:"Кожаная броня",icon:"🦺",slot:"armor",group:"Фэнтези",rarity:"common",tier:1,mods:{armor:1,hp:8}},
+  {id:"a_vest",name:"Разгрузочный жилет",icon:"🎽",slot:"armor",group:"Фэнтези",rarity:"common",tier:1,mods:{armor:1,init:2}},
+  {id:"a_chain",name:"Кольчуга",icon:"⛓️",slot:"armor",group:"Фэнтези",rarity:"rare",tier:2,mods:{armor:2,hp:10}},
+  {id:"a_tower",name:"Щит-башня",icon:"🛡️",slot:"armor",group:"Фэнтези",rarity:"rare",tier:2,mods:{armor:3,hp:6,move:-1}},
+  {id:"a_synth",name:"Синтетическая броня",icon:"🦾",slot:"armor",group:"Киберпанк",rarity:"rare",tier:2,mods:{armor:2,dodge:3}},
+  {id:"a_plate",name:"Пластинчатый доспех",icon:"🛡️",slot:"armor",group:"Фэнтези",rarity:"epic",tier:3,mods:{armor:4,hp:16}},
+  {id:"a_exo",name:"Экзоскелет",icon:"🤖",slot:"armor",group:"Киберпанк",rarity:"epic",tier:3,mods:{armor:3,hp:12,move:1}},
+  {id:"a_dragon",name:"Чешуя дракона",icon:"🐉",slot:"armor",group:"Фэнтези",rarity:"legendary",tier:3,mods:{armor:4,hp:20,dodge:4}},
+  {id:"x_ring_power",name:"Кольцо силы",icon:"💍",slot:"accessory",group:"Фэнтези",rarity:"common",tier:1,mods:{dmgMin:2,dmgMax:2}},
+  {id:"x_potion_heal",name:"Зелье исцеления",icon:"🧪",slot:"accessory",group:"Фэнтези",rarity:"common",tier:1,active:{kind:"heal",name:"Зелье исцеления",value:20,cost:0,cd:0,charges:2}},
+  {id:"x_elixir_speed",name:"Эликсир скорости",icon:"⚡",slot:"accessory",group:"Фэнтези",rarity:"common",tier:1,active:{kind:"dash",name:"Эликсир скорости",cost:0,cd:0,charges:1}},
+  {id:"x_amulet_life",name:"Амулет жизни",icon:"📿",slot:"accessory",group:"Фэнтези",rarity:"rare",tier:2,mods:{hp:18}},
+  {id:"x_boots_wind",name:"Сапоги ветра",icon:"🥾",slot:"accessory",group:"Фэнтези",rarity:"rare",tier:2,mods:{move:2,dodge:3}},
+  {id:"x_potion_vamp",name:"Зелье вампиризма",icon:"🩸",slot:"accessory",group:"Фэнтези",rarity:"rare",tier:2,active:{kind:"leech",name:"Зелье вампиризма",value:50,accMod:0,mult:1,cost:0,cd:0,charges:1}},
+  {id:"x_grenade",name:"Граната",icon:"💣",slot:"accessory",group:"Киберпанк",rarity:"rare",tier:2,active:{kind:"aoe",name:"Граната",radius:1,mult:0.9,cost:0,cd:0,charges:2}},
+  {id:"x_fang_snake",name:"Клык змеи",icon:"🐍",slot:"accessory",group:"Фэнтези",rarity:"rare",tier:2,effects:{poisonOnHit:{power:2,rounds:2}}},
+  {id:"x_thorn_belt",name:"Пояс шипов",icon:"🌵",slot:"accessory",group:"Фэнтези",rarity:"rare",tier:2,effects:{thorns:3}},
+  {id:"x_amulet_aura",name:"Охраняющий амулет",icon:"🧿",slot:"accessory",group:"Фэнтези",rarity:"rare",tier:2,effects:{aura:{affects:"ally",value:6}}},
+  {id:"x_smoke",name:"Дымовая шашка",icon:"💨",slot:"accessory",group:"Киберпанк",rarity:"epic",tier:3,active:{kind:"evade",name:"Дымовая шашка",cost:0,cd:0,charges:2}},
+  {id:"x_cloak_shadows",name:"Плащ теней",icon:"🧥",slot:"accessory",group:"Фэнтези",rarity:"epic",tier:3,mods:{dodge:8,init:2}},
+  {id:"x_micro_regen",name:"Микросхема «Регенерация»",icon:"🔋",slot:"accessory",group:"Киберпанк",rarity:"epic",tier:3,effects:{regenHp:3}},
+  {id:"x_vamp_heart",name:"Сердце вампира",icon:"❤️",slot:"accessory",group:"Фэнтези",rarity:"legendary",tier:3,effects:{leechPct:20}}
+];
+const ITEMS_BY_ID = {};
+for (const it of ITEMS) ITEMS_BY_ID[it.id] = it;
+const ITEM_TEMPLATES = {
+  "Рыцарь":{weapon:"w_sword_long",armor:"a_chain",accessory:"x_ring_power"},
+  "Маг":{weapon:"w_staff",armor:"a_leather",accessory:"x_amulet_life"},
+  "Лучник":{weapon:"w_bow_long",armor:"a_vest",accessory:"x_boots_wind"},
+  "Плут":{weapon:"w_sword_short",armor:"a_leather",accessory:"x_fang_snake"},
+  "Ронин":{weapon:"w_sword_long",armor:"a_chain",accessory:"x_boots_wind"},
+  "Киборг-танк":{weapon:"w_hammer",armor:"a_exo",accessory:"x_micro_regen"},
+  "Снайпер":{weapon:"w_sniper",armor:"a_vest",accessory:"x_cloak_shadows"},
+  "Хакер":{weapon:"w_pistol",armor:"a_synth",accessory:"x_micro_regen"},
+  "Жрец":{weapon:"w_hammer",armor:"a_chain",accessory:"x_amulet_life"},
+  "Медик":{weapon:"w_pistol",armor:"a_synth",accessory:"x_potion_heal"},
+  "Паладин":{weapon:"w_hammer",armor:"a_plate",accessory:"x_ring_power"},
+  "Чернокнижник":{weapon:"w_staff",armor:"a_leather",accessory:"x_fang_snake"},
+  "Следопыт":{weapon:"w_bow_long",armor:"a_leather",accessory:"x_boots_wind"},
+  "Берсерк":{weapon:"w_axe",armor:"a_leather",accessory:"x_thorn_belt"},
+  "Дроновод":{weapon:"w_pistol",armor:"a_synth",accessory:"x_potion_heal"},
+  "Крио-техник":{weapon:"w_staff",armor:"a_synth",accessory:"x_amulet_life"}
+};
+function weaponTypeName(t){ return t === "melee" ? "Мили" : t === "magic" ? "Магия" : "Стрельба"; }
+function itemTtxText(it){
+  const parts = [];
+  const m = it.mods || {};
+  if (it.slot === "weapon"){
+    parts.push(it.weaponType === "melee" ? "Мили" : `Дальность до ${it.range}${it.minRange ? ` (штраф вплотную < ${it.minRange})` : ""}`);
+    parts.push(`Тип: ${weaponTypeName(it.weaponType)}`);
+  }
+  const LABELS = {dmgMin:"урон мин",dmgMax:"урон макс",hp:"HP",accuracy:"точность %",dodge:"уклонение %",crit:"крит %",armor:"броня",move:"ход MP",init:"инициатива",resource:"ресурс"};
+  for (const k in LABELS){
+    if (m[k]) parts.push(`${LABELS[k]} ${m[k] > 0 ? "+" : ""}${m[k]}`);
+  }
+  const eff = it.effects || {};
+  if (eff.poisonOnHit) parts.push(`При попадании: яд ${eff.poisonOnHit.power} ур./ход (${eff.poisonOnHit.rounds} хода)`);
+  if (eff.leechPct) parts.push(`Вампиризм ${eff.leechPct}% урона в HP`);
+  if (eff.regenHp) parts.push(`Регенерация +${eff.regenHp} HP в начале хода`);
+  if (eff.thorns) parts.push(`Шипы: ${eff.thorns} урона атакующему в ответ`);
+  if (eff.aura) parts.push(`Аура: ${eff.aura.affects === "enemy" ? "враги рядом хуже попадают" : "союзники рядом точнее"} на ${eff.aura.value}%`);
+  if (it.special) parts.push(`Особая атака: ${it.special.name} — ${abilityDesc(it.special)}`);
+  if (it.active) parts.push(`Активно, заряды: ${it.active.charges !== undefined ? it.active.charges : "∞"} — ${abilityDetailText(it.active)}`);
+  return parts.join(" · ") || "Без эффектов";
+}
+function itemsOptionsHTML(slotType){
+  const opts = ITEMS.filter(i => i.slot === slotType)
+    .map(i => `<option value="${i.id}">${escapeHtml(i.icon)} ${escapeHtml(i.name)} (${RARITY_INFO[i.rarity].name} ⭐${i.tier})</option>`).join("");
+  return `<option value="">— нет предмета —</option>` + opts;
+}
+function applyItemMods(u, it){
+  const m = it.mods || {};
+  if (m.hp){ u.maxHp += m.hp; u.hp += m.hp; }
+  if (m.dmgMin) u.dmgMin = Math.max(1, u.dmgMin + m.dmgMin);
+  if (m.dmgMax) u.dmgMax = Math.max(u.dmgMin, u.dmgMax + (m.dmgMax || 0));
+  if (m.accuracy) u.accuracy = clamp(u.accuracy + m.accuracy, 0, 120);
+  if (m.dodge) u.dodge += m.dodge;
+  if (m.crit) u.crit += m.crit;
+  if (m.armor) u.armor += m.armor;
+  if (m.move) u.move = Math.max(1, u.move + m.move);
+  if (m.init) u.init += m.init;
+  if (m.resource){ u.resourceMax += m.resource; u.resource += m.resource; }
+  const eff = it.effects || {};
+  if (eff.poisonOnHit) u.itemEffects.poisonOnHit = eff.poisonOnHit;
+  if (eff.leechPct) u.itemEffects.leechPct = Math.max(u.itemEffects.leechPct || 0, eff.leechPct);
+  if (eff.regenHp) u.itemEffects.regenHp = (u.itemEffects.regenHp || 0) + eff.regenHp;
+  if (eff.thorns) u.itemEffects.thorns = (u.itemEffects.thorns || 0) + eff.thorns;
+  if (eff.aura && !u.abilities.some(a => a.kind === "aura")){
+    u.abilities.push({kind:"aura", name: it.name + " (аура)", affects: eff.aura.affects || "ally", value: eff.aura.value || 6});
+  }
+  if (it.active){
+    const ab = clone(it.active);
+    ab.name = ab.name || it.name;
+    if (ab.charges !== undefined) ab.chargesMax = ab.charges;
+    u.abilities.push(ab);
+  }
+  if (it.slot === "weapon"){
+    u.weaponType = it.weaponType || "melee";
+    if (it.range !== undefined) u.range = it.range;
+    if (it.minRange !== undefined) u.minRange = it.minRange;
+    if (it.special){
+      const sp = clone(it.special);
+      sp.name = sp.name || it.name;
+      u.abilities.push(sp);
+    }
+  }
+}
+function templateEquipmentForPreset(p){
+  const t = ITEM_TEMPLATES[p.name];
+  if (t) return {...t};
+  return {weapon: (p.range || 1) <= 1 ? "w_sword_short" : "w_bow_short", armor:"a_leather", accessory:""};
+}
+function randomEquipment(){
+  const weights = {common:50, rare:30, epic:15, legendary:5};
+  const pickSlot = slotType => {
+    const pool = ITEMS.filter(i => i.slot === slotType);
+    let total = 0;
+    for (const i of pool) total += weights[i.rarity] || 1;
+    let r = Math.random() * total;
+    for (const i of pool){ r -= weights[i.rarity] || 1; if (r <= 0) return i.id; }
+    return pool[0] && pool[0].id;
+  };
+  return {weapon: pickSlot("weapon"), armor: pickSlot("armor"), accessory: pickSlot("accessory")};
+}
+function currentAiEqMode(){
+  const el = document.getElementById("eqAiMode");
+  if (el && el.value) return el.value;
+  try { return localStorage.getItem("battle_eqaimode") || "templates"; } catch(e){ return "templates"; }
+}
+function equipmentForAiUnit(p, mode){
+  if (mode === "none") return null;
+  if (mode === "random") return randomEquipment();
+  return templateEquipmentForPreset(p);
+}
+function renderItemsCatalog(){
+  const slots = [["weapon","⚔️ Оружие"],["armor","🛡️ Броня"],["accessory","🎒 Аксессуары и расходники"]];
+  let html = `<h3 class="codexH">🎒 Предметы и снаряжение</h3><p class="hint">Снаряжение выбирается при сборке команды: по одному предмету в слоты «Оружие», «Броня» и «Аксессуар». Цвет — редкость предмета, звёзды — его уровень (tier). Как снаряжаются ИИ-бойцы, зависит от режима на экране команд.</p>`;
+  for (const [slotType, title] of slots){
+    html += `<h3 class="codexH">${title}</h3><div class="codexGrid">`;
+    for (const it of ITEMS.filter(i => i.slot === slotType)){
+      const rc = RARITY_INFO[it.rarity].color;
+      html += `<div class="ccard" style="border-color:${rc}"><div><span class="sym n">${escapeHtml(it.icon)}</span><span class="nm">${escapeHtml(it.name)}</span></div><div class="grp" style="color:${rc}">${RARITY_INFO[it.rarity].name} · ${"⭐".repeat(it.tier)} tier ${it.tier}${it.weaponType ? ` · ${weaponTypeName(it.weaponType)}` : ""}</div><div class="quick">${escapeHtml(itemTtxText(it))}</div></div>`;
+    }
+    html += `</div>`;
+  }
+  return html;
+}
+
 const MECHANICS = [
  {t:"Ход боя", d:"Каждый раунд бойцы ходят в порядке инициативы (её стат + случайное 0–5). В свой ход боец может переместиться на очки движения (MP) и выполнить одно действие: атаку или способность. Порядок «ходить → действовать → ходить» свободный; рывок даёт ещё MP."},
  {t:"Попадание", d:"Шанс попадания = Точность атакующего − Уклонение защитника − штрафы (дистанция, укрытие, местность, ауры, стража) + бонусы (ауры, окружение). Результат ограничивается диапазоном 5–95%, затем бросается 1–100."},
@@ -1354,7 +1557,7 @@ function deriveStats(p){
     resourceRegen: 30 + conM,
   };
 }
-function mkUnit(p, side, tier = 2){
+function mkUnit(p, side, tier = 2, equipment = null){
   const u = clone(p);
   delete u.group;
   const tm = TIER_MULT[tier] || TIER_MULT[2];
@@ -1384,6 +1587,14 @@ function mkUnit(p, side, tier = 2){
   u.side = side;
   u.control = "player";
   u._chip = null;
+  u.equipment = {};
+  u.itemEffects = {};
+  if (equipment){
+    for (const slotKey of ["weapon","armor","accessory"]){
+      const it = ITEMS_BY_ID[equipment[slotKey]];
+      if (it){ u.equipment[slotKey] = it.id; applyItemMods(u, it); }
+    }
+  }
   return u;
 }
 function hasAbility(u, kind){ return u.abilities.find(a => a.kind === kind) || null; }
@@ -1404,7 +1615,7 @@ function statusStr(u){
   if (!ks.length) return "—";
   return ks.map(k => `${u.statuses[k].label || STATUS_NAMES[k] || k}(${u.statuses[k].rounds})`).join(", ");
 }
-function resetUnit(u, pos){ u.hp = u.maxHp; u.resource = u.resourceMax || RESOURCE_MAX_DEFAULT; u.cooldowns = {}; u.usedOnce = {}; u.statuses = {}; u.dmgDealt = 0; u.x = pos[0]; u.y = pos[1]; }
+function resetUnit(u, pos){ u.hp = u.maxHp; u.resource = u.resourceMax || RESOURCE_MAX_DEFAULT; u.cooldowns = {}; u.usedOnce = {}; u.statuses = {}; u.dmgDealt = 0; for (const ab of (u.abilities || [])) if (ab.chargesMax !== undefined) ab.charges = ab.chargesMax; u.x = pos[0]; u.y = pos[1]; }
 function foesOf(u){ return S.units.filter(v => v.hp > 0 && v.side !== u.side); }
 function alliesOf(u){ return S.units.filter(v => v.hp > 0 && v.side === u.side); }
 function unitAt(x, y){ return S.units.find(v => v.hp > 0 && v.x === x && v.y === y) || null; }
@@ -1689,6 +1900,11 @@ async function resolveAttack(att, dfn, opts = {}){
     if (tok) tok.classList.add("dying");
     await sleep(540);
   } else {
+    if (att.itemEffects && att.itemEffects.poisonOnHit){
+      const ph = att.itemEffects.poisonOnHit;
+      addStatus(dfn, "poison", ph.rounds || 2, ph.power || 2, {label:"Яд предмета"});
+      log(`   ${dfn.name}: яд от предмета на ${ph.rounds || 2} ход(ов).`, "sys");
+    }
     if (rider){
       addStatus(dfn, rider.status, rider.rounds || 1, rider.power || 0,
                 {accMod: rider.accMod || 0, dodgeMod: rider.dodgeMod || 0, label: rider.label || null});
@@ -1703,8 +1919,15 @@ async function resolveAttack(att, dfn, opts = {}){
       }
     }
   }
-  if (opts.leechPct && att.hp > 0){
-    const healAmt = Math.max(1, Math.floor(final * (opts.leechPct || 0) / 100));
+  if (dfn.itemEffects && dfn.itemEffects.thorns && att.hp > 0){
+    const th = dfn.itemEffects.thorns;
+    att.hp = Math.max(0, att.hp - th);
+    log(`   ${att.name} получает ${th} урона от шипов ${dfn.name}.`, "hit");
+    floatText(att.x, att.y, "-" + th, "#e8933a", 16);
+  }
+  const leechPctAll = opts.leechPct || (att.itemEffects && att.itemEffects.leechPct) || 0;
+  if (leechPctAll && att.hp > 0){
+    const healAmt = Math.max(1, Math.floor(final * leechPctAll / 100));
     const beforeHp = att.hp;
     att.hp = Math.min(att.maxHp, att.hp + healAmt);
     if (att.hp > beforeHp){
@@ -2096,7 +2319,7 @@ async function aiTryAttack(unit){
                       .sort((a,b) => threatScore(b) - threatScore(a));
   if (!inRange.length) return false;
   const t = S.aiDiff === "easy" ? inRange[Math.floor(Math.random() * inRange.length)] : inRange[0];
-  const specials = unit.abilities.filter(a => ["venom","stun","charge","attack","leech"].includes(a.kind) && canAfford(unit, a));
+  const specials = unit.abilities.filter(a => ["venom","stun","charge","attack","leech"].includes(a.kind) && canAfford(unit, a) && !(a.kind === "charge" && unit.range > 1));
   const power = hasAbility(unit, "power_attack");
   const r = Math.random();
   const pickSpecial = () => {
@@ -2466,8 +2689,10 @@ function renderControls(){
     let sub = abilityDesc(ab);
     if (cst > 0) sub += ` · ${cst} ${resourceIconFor(S.current.resourceName)}`;
     if (ab.once) sub += " · 1 раз за бой";
-    if (cdl > 0) sub += ` · ⏳ ещё ${cdl} ход(ов)`;
+    if (ab.charges !== undefined) sub += ab.charges > 0 ? ` · заряды: ${ab.charges}` : " · заряды закончились";
+    else if (cdl > 0) sub += ` · ⏳ ещё ${cdl} ход(ов)`;
     else if (!afford) sub += " · не хватает ресурса";
+    if (ab.charges !== undefined && cdl > 0) sub += ` · ⏳ ещё ${cdl} ход(ов)`;
     b.innerHTML = `<span class="abName">${escapeHtml(abName)}</span><span class="abSub">${escapeHtml(sub)}</span>`;
     if (!afford) b.disabled = true;
     b.title = sub;
@@ -2579,13 +2804,14 @@ function applySettings(){
   S.showLog = loadBoolSetting("battle_set_log", true);
   S.showFx = loadBoolSetting("battle_set_fx", true);
   S.showDmgNumbers = loadBoolSetting("battle_set_dmgnum", true);
+  S.hideEnemyInfo = loadBoolSetting("battle_set_hideenemy", false);
   const uiAnim = loadBoolSetting("battle_set_uianim", true);
   document.body.classList.toggle("no-ui-anim", !uiAnim);
   document.body.classList.toggle("no-fx", !S.showFx);
   const logCard = $("logCard"); if (logCard) logCard.hidden = !S.showLog;
   const setChk = (id, val) => { const el = $(id); if (el) el.checked = val; };
   setChk("setForecast", S.showForecast); setChk("setHints", S.showHints); setChk("setLog", S.showLog);
-  setChk("setFx", S.showFx); setChk("setDmgNum", S.showDmgNumbers); setChk("setUiAnim", uiAnim);
+  setChk("setFx", S.showFx); setChk("setDmgNum", S.showDmgNumbers); setChk("setUiAnim", uiAnim); setChk("setHideEnemy", S.hideEnemyInfo);
 }
 function initSettingsUI(){
   applySettings();
@@ -2595,6 +2821,7 @@ function initSettingsUI(){
   bind("setLog", "battle_set_log");
   bind("setFx", "battle_set_fx");
   bind("setDmgNum", "battle_set_dmgnum");
+  bind("setHideEnemy", "battle_set_hideenemy");
   bind("setUiAnim", "battle_set_uianim");
   const resetBtn = $("setResetAll");
   let armed = false, resetTimer = null;
@@ -2638,11 +2865,14 @@ function initRulesUI(){
     if (ff !== null) $("ffChk").checked = ff === "1";
     const mp = localStorage.getItem("battle_map");
     if (mp) $("mapSel").value = mp;
+    const eqm = localStorage.getItem("battle_eqaimode");
+    if (eqm) $("eqAiMode").value = eqm;
   } catch {}
   $("winModeSel").addEventListener("change", e => { try { localStorage.setItem("battle_winmode", e.target.value); } catch {} });
   $("diffSel").addEventListener("change", e => { try { localStorage.setItem("battle_diff", e.target.value); } catch {} });
   $("ffChk").addEventListener("change", e => { try { localStorage.setItem("battle_ff", e.target.checked ? "1" : "0"); } catch {} });
   $("mapSel").addEventListener("change", e => { try { localStorage.setItem("battle_map", e.target.value); } catch {} });
+  $("eqAiMode").addEventListener("change", e => { try { localStorage.setItem("battle_eqaimode", e.target.value); } catch {} });
   $("tutBtn").addEventListener("click", startTutorial);
   $("coachNext").addEventListener("click", () => {
     if (TUTOR.step === 0){ TUTOR.step = 1; tutorShow(); }
@@ -2746,6 +2976,7 @@ function manualAbility(ab){
     return;
   }
   if (ATTACK_KINDS.includes(kind)){
+    if (kind === "charge" && u.range > 1){ log(`${u.name}: таранная атака работает только в мили — с этим оружием вы на дистанции.`, "sys"); return; }
     const t = bestTarget(u);
     if (!t){ log("Нет целей в досягаемости. Переместитесь ближе.", "sys"); return; }
     manualAttackAbility(ab, t);
@@ -2850,6 +3081,14 @@ async function takeTurn(u){
         log(`${u.name} на благословенной земле: +${u.hp - before} HP (HP: ${u.hp}).`, "good");
         floatText(u.x, u.y, "+" + (u.hp - before), "#4ade80", 18);
       }
+    }
+  }
+  if (u.hp > 0 && u.itemEffects && u.itemEffects.regenHp){
+    const beforeHpReg = u.hp;
+    u.hp = Math.min(u.maxHp, u.hp + u.itemEffects.regenHp);
+    if (u.hp > beforeHpReg){
+      log(`${u.name}: регенерация снаряжения +${u.hp - beforeHpReg} HP (HP: ${u.hp}).`, "good");
+      floatText(u.x, u.y, "+" + (u.hp - beforeHpReg), "#4ade80", 16);
     }
   }
   if (u.hp > 0) applyRegen(u);
@@ -3432,7 +3671,15 @@ function slotCardHTML(prefix, side){
       <option value="2" selected>⭐⭐ Сильный (2)</option>
       <option value="3">⭐⭐⭐ Элитный (3)</option>
     </select>
+    <select id="eqW-${prefix}" class="hiddenSel">${itemsOptionsHTML("weapon")}</select>
+    <select id="eqA-${prefix}" class="hiddenSel">${itemsOptionsHTML("armor")}</select>
+    <select id="eqX-${prefix}" class="hiddenSel">${itemsOptionsHTML("accessory")}</select>
     <button type="button" class="btn slotPick" data-pick="${prefix}">👤 Выбрать бойца</button>
+    <div class="eqRow">
+      <button type="button" class="eqBtn" data-eqbtn="weapon" title="Оружие"><span class="eqIcon">⚔️</span><span class="eqName">Оружие</span></button>
+      <button type="button" class="eqBtn" data-eqbtn="armor" title="Броня"><span class="eqIcon">🛡️</span><span class="eqName">Броня</span></button>
+      <button type="button" class="eqBtn" data-eqbtn="accessory" title="Аксессуар"><span class="eqIcon">🎒</span><span class="eqName">Аксессуар</span></button>
+    </div>
     <div class="segLabel">Управление</div>
     <div class="seg" data-seg-control="${prefix}">
       <button type="button" class="segBtn" data-v="player">👤 Игрок</button>
@@ -3480,6 +3727,16 @@ function refreshSlotPreview(prefix){
     if (shortEl) shortEl.textContent =
       `HP ${Math.round(ds.maxHp * tm.hp)} · урон ${Math.round(ds.dmgMin * tm.dmg)}–${Math.round(ds.dmgMax * tm.dmg)} · ${p.range <= 1 ? "мили" : "дальность " + p.range} · ${p.group || ""}`;
   }
+  for (const [slotKey, selId] of [["weapon","eqW-"],["armor","eqA-"],["accessory","eqX-"]]){
+    const btn = card.querySelector(`[data-eqbtn="${slotKey}"]`);
+    if (!btn) continue;
+    const selEl = document.getElementById(selId + prefix);
+    const it = selEl ? ITEMS_BY_ID[selEl.value] : null;
+    const iconEl = btn.querySelector(".eqIcon"), nameEl = btn.querySelector(".eqName");
+    if (iconEl) iconEl.textContent = it ? it.icon : ITEM_SLOT_ICONS[slotKey];
+    if (nameEl) nameEl.textContent = it ? it.name : ITEM_SLOT_TITLES[slotKey].split(" ").slice(1).join(" ");
+    btn.style.borderColor = it ? RARITY_INFO[it.rarity].color : "";
+  }
   syncSlotSeg(prefix);
 }
 function addSlot(side, presetIdx){
@@ -3497,6 +3754,9 @@ function addSlot(side, presetIdx){
   if (presetIdx !== undefined) document.getElementById("preset-" + prefix).value = String(presetIdx);
   document.getElementById("preset-" + prefix).addEventListener("change", () => refreshSlotPreview(prefix));
   card.querySelector("[data-pick]").addEventListener("click", () => openFighterPicker(prefix, side));
+  card.querySelectorAll("[data-eqbtn]").forEach(btn => {
+    btn.addEventListener("click", () => openItemPicker(prefix, btn.dataset.eqbtn));
+  });
   card.querySelectorAll("[data-seg-control] .segBtn").forEach(b => {
     b.addEventListener("click", () => {
       document.getElementById("control-" + prefix).value = b.dataset.v;
@@ -3611,6 +3871,7 @@ function setAllControls(aVal, bVal){
 }
 function initSetupShortcuts(){
   initFighterPicker();
+  initItemPicker();
   if (setupShortcutsBound) return;
   setupShortcutsBound = true;
   const bind = (id, fn) => { const el = $(id); if (el) el.addEventListener("click", fn); };
@@ -3619,6 +3880,71 @@ function initSetupShortcuts(){
   bind("ctlMeVsAI", () => setAllControls("player", "ai"));
 }
 
+/* Выбор предмета в слот на экране команд */
+let itemPickerPrefix = null, itemPickerSlot = null, itemPickerQuery = "", itemPickerRarity = "Все";
+const ITEM_SLOT_TITLES = {weapon:"⚔️ Оружие", armor:"🛡️ Броня", accessory:"🎒 Аксессуар"};
+const ITEM_SLOT_ICONS = {weapon:"⚔️", armor:"🛡️", accessory:"🎒"};
+function openItemPicker(prefix, slotType){
+  initItemPicker();
+  itemPickerPrefix = prefix;
+  itemPickerSlot = slotType;
+  const slotEl = document.getElementById("slot-" + prefix);
+  const fighterName = slotEl ? ((slotEl.querySelector(".slotName") || {}).textContent || "") : "";
+  $("ipTitle").textContent = `${ITEM_SLOT_TITLES[slotType]} — ${fighterName}`;
+  $("ipHint").textContent = slotType === "weapon"
+    ? "Оружие задаёт тип атаки (мили / стрельба / магия), дальность и иногда даёт особую атаку вместо обычной."
+    : "Броня и аксессуары усиливают бойца пассивными эффектами; расходники дают активную способность с зарядами.";
+  const search = $("ipSearch");
+  if (search) search.value = "";
+  itemPickerQuery = "";
+  itemPickerRarity = "Все";
+  renderItemPicker();
+  $("itemPickerOverlay").hidden = false;
+  $("itemPickerOverlay").scrollTop = 0;
+}
+function closeItemPicker(){
+  $("itemPickerOverlay").hidden = true;
+  itemPickerPrefix = null;
+  itemPickerSlot = null;
+}
+function renderItemPicker(){
+  const rarities = ["Все","common","rare","epic","legendary"];
+  $("ipFilters").innerHTML = rarities.map(r =>
+    `<button type="button" class="fchip${r === itemPickerRarity ? " sel" : ""}" data-r="${r}">${r === "Все" ? "Все редкости" : RARITY_INFO[r].name}</button>`).join("");
+  let cards = `<button type="button" class="fcard" data-ipval=""><span class="fSym">—</span><span class="fName">Без предмета</span><span class="fGrp">Пустой слот</span><span class="fQuick">Снаряжение в этом слоте не используется</span></button>`;
+  for (const it of ITEMS.filter(i => i.slot === itemPickerSlot)){
+    if (itemPickerRarity !== "Все" && it.rarity !== itemPickerRarity) continue;
+    if (itemPickerQuery && !it.name.toLowerCase().includes(itemPickerQuery)) continue;
+    const rc = RARITY_INFO[it.rarity].color;
+    cards += `<button type="button" class="fcard" data-ipval="${it.id}" style="border-color:${rc}"><span class="fSym">${escapeHtml(it.icon)}</span><span class="fName">${escapeHtml(it.name)}</span><span class="fGrp" style="color:${rc}">${RARITY_INFO[it.rarity].name} · ${"⭐".repeat(it.tier)} tier ${it.tier}${it.weaponType ? ` · ${weaponTypeName(it.weaponType)}` : ""} · ${escapeHtml(it.group || "")}</span><span class="fQuick">${escapeHtml(itemTtxText(it))}</span></button>`;
+  }
+  $("ipGrid").innerHTML = cards || `<div class="hint">Ничего не нашлось. Попробуйте другой запрос или фильтр редкости.</div>`;
+}
+function initItemPicker(){
+  const ov = $("itemPickerOverlay");
+  if (!ov || ov.dataset.bound) return;
+  ov.dataset.bound = "1";
+  $("ipClose").addEventListener("click", closeItemPicker);
+  $("ipSearch").addEventListener("input", e => {
+    itemPickerQuery = (e.target.value || "").trim().toLowerCase();
+    renderItemPicker();
+  });
+  $("ipFilters").addEventListener("click", e => {
+    const b = e.target.closest("[data-r]");
+    if (!b) return;
+    itemPickerRarity = b.dataset.r;
+    renderItemPicker();
+  });
+  $("ipGrid").addEventListener("click", e => {
+    const b = e.target.closest("[data-ipval]");
+    if (!b || !itemPickerPrefix) return;
+    const selId = (itemPickerSlot === "weapon" ? "eqW-" : itemPickerSlot === "armor" ? "eqA-" : "eqX-") + itemPickerPrefix;
+    const sel = document.getElementById(selId);
+    if (sel) sel.value = b.dataset.ipval;
+    refreshSlotPreview(itemPickerPrefix);
+    closeItemPicker();
+  });
+}
 function buildSetup(){
   slotSeq = 0;
   sideSlots.A.length = 0; sideSlots.B.length = 0;
@@ -3656,7 +3982,13 @@ function buildFromSlot(prefix, side){
   } else {
     pdict = clone(list[parseInt(sel, 10)] || list[0]);
   }
-  const u = mkUnit(pdict, side, tier);
+  let eq = {
+    weapon: (document.getElementById("eqW-" + prefix) || {}).value || "",
+    armor: (document.getElementById("eqA-" + prefix) || {}).value || "",
+    accessory: (document.getElementById("eqX-" + prefix) || {}).value || ""
+  };
+  if (control === "ai") eq = equipmentForAiUnit(pdict, currentAiEqMode());
+  const u = mkUnit(pdict, side, tier, eq);
   u.control = control;
   return u;
 }
@@ -3713,7 +4045,7 @@ function quickBattle(){
   const pick = idxs.slice(0, 4);
   const units = [];
   const mk = (pi, side, pos, control) => {
-    const u = mkUnit(list[pi], side, rnd(1, 3));
+    const u = mkUnit(list[pi], side, rnd(1, 3), equipmentForAiUnit(list[pi], currentAiEqMode()));
     u.control = control;
     resetUnit(u, pos);
     units.push(u);
@@ -3734,6 +4066,9 @@ function currentSlotsSnapshot(){
     sel: document.getElementById("preset-" + p).value,
     control: document.getElementById("control-" + p).value,
     tier: document.getElementById("tier-" + p).value,
+    eqW: (document.getElementById("eqW-" + p) || {}).value || "",
+    eqA: (document.getElementById("eqA-" + p) || {}).value || "",
+    eqX: (document.getElementById("eqX-" + p) || {}).value || "",
   }));
   return {A: snap("A"), B: snap("B")};
 }
@@ -3752,6 +4087,8 @@ function applySlotsSnapshot(snap){
       if (ctl) ctl.value = e.control === "ai" ? "ai" : "player";
       const tierSel = document.getElementById("tier-" + prefix);
       if (tierSel && e.tier) tierSel.value = String(e.tier);
+      const eqMap = {eqW:e.eqW, eqA:e.eqA, eqX:e.eqX};
+      for (const eid in eqMap){ const es = document.getElementById(eid + "-" + prefix); if (es) es.value = eqMap[eid] || ""; }
       refreshSlotPreview(prefix);
     });
     if (!sideSlots[side].length) addSlot(side, 0);
@@ -3899,6 +4236,8 @@ function openUnitInfo(unit){
   $("unitInfoTitle").innerHTML = `<b>${escapeHtml(unit.name)}</b> · ${unit.side === "A" ? "🔵 Синие" : "🔴 Красные"}${unit.control === "ai" ? " · 🤖 ИИ" : " · 👤 Игрок"}${unit.isCaptain ? " · 👑 Капитан" : ""}`;
   const rangeTxt = unit.range <= 1 ? "мили (вплотную)"
     : `дальняя, до ${unit.range}${unit.minRange ? ` (штраф вплотную < ${unit.minRange})` : ""}`;
+  const hideInfo = S.hideEnemyInfo && unit.control === "ai";
+  const eqText = hideInfo ? "🔒 скрыто" : (unit.equipment && Object.keys(unit.equipment).length ? ["weapon","armor","accessory"].map(sl => unit.equipment[sl] ? `${ITEMS_BY_ID[unit.equipment[sl]].icon} ${ITEMS_BY_ID[unit.equipment[sl]].name}` : null).filter(Boolean).join(" · ") : "—");
   const stats = [
     ["Здоровье", `${unit.hp}/${unit.maxHp}`],
     ["Уровень", `⭐ ${unit.tier || 1}`],
@@ -3910,9 +4249,10 @@ function openUnitInfo(unit){
     ["Ход (MP)", unit.move],
     ["Дальность", rangeTxt],
     ["Ресурс", `${resourceIconFor(unit.resourceName)} ${unit.resourceName} ${unit.resource || 0}/${unit.resourceMax || RESOURCE_MAX_DEFAULT}`],
+    ["Снаряжение", eqText],
     ["Статусы", statusStr(unit)]
   ];
-  const absHtml = unit.abilities.length
+  const absHtml = hideInfo ? `<div class="abcard"><p>🔒 Способности врага скрыты настройками.</p></div>` : unit.abilities.length
     ? unit.abilities.map(ab => {
         const cst = abilityCost(ab);
         const cdl = cdLeft(unit, ab);
@@ -4075,13 +4415,15 @@ function renderAbilitiesCatalog(){
   }).join("");
   const stCards = Object.keys(STATUS_NAMES).map(k =>
     `<div class="mechanic"><b>${escapeHtml(STATUS_NAMES[k])}</b><p>${escapeHtml(STATUS_DESCRIPTIONS[k] || "")}</p></div>`).join("");
+  const itemsHtml = renderItemsCatalog();
   $("codexAbilitiesView").innerHTML = `
     <h3 class="codexH">✨ Способности (виды)</h3>
     <p class="hint">У конструктора — до 4 способностей, у готовых бойцов набор зависит от уровня (⭐–⭐⭐⭐). Способности тратят ресурс бойца (мана, энергия и т.д.) — он восстанавливается в бою. Обычная атака бесплатна.</p>
     ${abCards}
     <h3 class="codexH">⏳ Статусы</h3>
     ${stCards}
-    <div class="mechanic"><b>Прочие эффекты</b><p>Некоторые способности накладывают собственные эффекты: периодический урон, штрафы или бонусы к точности и уклонению. Их параметры указаны в описании конкретной способности персонажа в досье бойца.</p></div>`;
+    <div class="mechanic"><b>Прочие эффекты</b><p>Некоторые способности накладывают собственные эффекты: периодический урон, штрафы или бонусы к точности и уклонению. Их параметры указаны в описании конкретной способности персонажа в досье бойца.</p></div>
+    ${itemsHtml}`;
 }
 $("codexTabs").addEventListener("click", e => {
   const b = e.target.closest("[data-tab]");
