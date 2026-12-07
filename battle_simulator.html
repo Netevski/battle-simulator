@@ -394,6 +394,47 @@
   #coachText{font-size:15px; line-height:1.55; text-align:center; font-family:"Palatino Linotype",Georgia,serif;}
   .overlayInner{max-width:920px; margin:0 auto;}
   /* ---- Десктоп ---- */
+  /* Категории действий, конструктор, настройки, анимации */
+  .abCat{margin-top:12px}
+  .abCatTitle{font-family:var(--font-head);font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--head);margin:0 2px 7px}
+  .abCatGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .abCatGrid .btn{min-height:56px}
+  .nameRow{display:flex;gap:6px}
+  .nameRow input{flex:1;min-width:0}
+  .consActions{position:sticky;bottom:calc(8px + env(safe-area-inset-bottom));z-index:14}
+  .themeSel2{max-width:420px}
+  a{color:var(--acc)}
+  #unitInfoTitle{font-size:16px;text-align:center;font-family:var(--font-head);margin-bottom:4px}
+  @keyframes fadeIn{from{opacity:0}to{opacity:1}}
+  @keyframes sheetUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+  @keyframes slotIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  @keyframes logIn{from{opacity:0;transform:translateX(-6px)}to{opacity:1;transform:none}}
+  @keyframes bannerBump{0%{transform:scale(.96)}60%{transform:scale(1.04)}100%{transform:scale(1)}}
+  @keyframes victoryPop{0%{opacity:0;transform:scale(.85)}60%{transform:scale(1.05)}100%{opacity:1;transform:scale(1)}}
+  #pickerOverlay,#codexOverlay,#aiOverlay{animation:fadeIn .18s ease both}
+  .fcBox{animation:sheetUp .22s ease both}
+  .slotcard{animation:slotIn .25s ease both}
+  #log>div{animation:logIn .25s ease both}
+  #turnBanner.bump{animation:bannerBump .28s ease}
+  #endBanner{animation:victoryPop .45s ease both}
+  .btn{transition:transform .12s ease,box-shadow .12s ease,background-color .15s ease}
+  .maintab{transition:background-color .18s ease,color .18s ease}
+  .segBtn{transition:background-color .15s ease,color .15s ease}
+  .abitem{transition:border-color .18s ease,background-color .18s ease}
+  .abitem:has(.abchk:checked){border-color:var(--gold);background:var(--softBg)}
+  .abparams{animation:sheetUp .18s ease both}
+  .fcard,.ccard{transition:transform .15s ease,box-shadow .15s ease}
+  @media (hover:hover){ .fcard:hover,.ccard:hover{transform:translateY(-2px);box-shadow:0 6px 16px #0008} }
+  body.no-ui-anim *{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+  body.no-fx #fx{display:none!important}
+  @media (prefers-reduced-motion: reduce){ *{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important} }
+  @media (max-width:979px){
+    .previewCard{order:-1;position:sticky;top:60px;z-index:15}
+    .previewCard>h2{display:none}
+  }
+  @media (max-width:520px){
+    .maintab{font-size:12.5px;padding:8px 2px;letter-spacing:0}
+  }
   @media (min-width:760px){
     .fighterGrid{grid-template-columns:repeat(3,1fr);}
     .codexGrid{grid-template-columns:repeat(3,1fr);}
@@ -436,6 +477,7 @@
     <button type="button" class="maintab sel" data-mtab="teams">⚔️ Команды</button>
     <button type="button" class="maintab" data-mtab="constructor">✏️ Конструктор</button>
     <button type="button" class="maintab" data-mtab="codex">📚 Справочник</button>
+    <button type="button" class="maintab" data-mtab="settings">⚙️ Настройки</button>
   </nav>
 
   <div id="tabTeams">
@@ -495,7 +537,6 @@
       <div class="btnrow">
         <button type="button" class="btn" id="tutBtn">🎓 Пройти обучение</button>
         <button type="button" class="btn" id="openCodex1">📚 Бойцы и механики</button>
-        <button type="button" class="btn" id="openAI1">🤖 Сгенерировать бойца с ИИ</button>
       </div>
     </div>
 
@@ -531,7 +572,7 @@
           <div class="board" id="board"></div>
           <div id="fx"></div>
         </div>
-        <div class="legend"># стена · C укрытие · ~ местность · зелёная точка — куда можно идти · красное кольцо — цель</div>
+        <div class="legend"># стена · C укрытие · ~ местность · зелёная точка — куда можно идти · красное кольцо — цель · долгий тап по бойцу — его способности</div>
         <div id="endBanner" hidden></div>
         <div class="btnrow" id="endBtns" hidden>
           <button class="btn good" id="btnRematch">🔁 Реванш</button>
@@ -546,8 +587,8 @@
             <div class="actionGrid">
               <button class="btn" id="btnAttack">Атака</button>
               <button class="btn" id="btnMove">Переместиться</button>
-              <span id="abilityBtns" style="display:contents"></span>
             </div>
+            <div id="abilityBtns"></div>
             <div class="btnrow">
               <button class="btn" id="btnAI">🤖 Отдать ИИ</button>
             </div>
@@ -555,7 +596,7 @@
           </div>
           <div id="passives"></div>
         </div>
-        <div class="card" style="margin-top:12px">
+        <div class="card" id="logCard" style="margin-top:12px">
           <h2>📜 Журнал боя</h2>
           <div id="log"></div>
         </div>
@@ -567,12 +608,16 @@
   <!-- ============ КОНСТРУКТОР ============ -->
   <section id="constructorScr" hidden>
     <div class="consLayout">
-      <div>
+      <div class="consFormCol">
         <div class="card">
           <h2>✏️ Конструктор бойца</h2>
-          <p class="cardHint">Сначала выберите <b>роль</b> или готового бойца за основу — характеристики подставятся сами. Потом поменяйте имя, символ и способности. Точные числа прячутся в «Тонких настройках» внизу и для игры не обязательны.</p>
+          <p class="cardHint">Соберите бойца по шагам ниже. Роль в один тап подставит характеристики и подходящие способности — дальше можно всё поменять под себя.</p>
+          <button type="button" class="btn" id="openAI2" style="width:100%">🤖 Сгенерировать бойца с ИИ — по описанию словами</button>
+        </div>
 
-          <label style="margin-top:4px">1 · Роль бойца</label>
+        <div class="card">
+          <h2>1 · Роль и основа</h2>
+          <label style="margin-top:0">Роль (характеристики + способности)</label>
           <div class="tplRow" id="tplRow">
             <button type="button" class="tplBtn" data-tpl="tank">🛡️ Танк<small>много HP и брони, мили</small></button>
             <button type="button" class="tplBtn" data-tpl="striker">🪓 Боец<small>мили, сильный урон</small></button>
@@ -581,33 +626,32 @@
             <button type="button" class="tplBtn" data-tpl="support">✝️ Поддержка<small>лечение и защита</small></button>
             <button type="button" class="tplBtn" data-tpl="assassin">🗡️ Ассасин<small>быстрый, криты и яд</small></button>
           </div>
-
           <label>Или взять за основу готового бойца</label>
           <div class="row2"><select id="c-base"></select><button type="button" class="btn mini" id="c-loadbase" style="min-height:48px">Загрузить</button></div>
+        </div>
 
+        <div class="card">
+          <h2>2 · Имя и символ</h2>
           <div class="row2">
-            <div><label>2 · Имя</label><input type="text" id="c-name" value="Воин" maxlength="24"></div>
-            <div><label>Символ на поле</label><input type="text" id="c-symbol" value="В" maxlength="2"></div>
+            <div>
+              <label style="margin-top:0">Имя</label>
+              <div class="nameRow"><input type="text" id="c-name" value="Воин" maxlength="24"><button type="button" class="btn mini" id="c-randomName" title="Случайное имя">🎲</button></div>
+            </div>
+            <div><label style="margin-top:0">Символ на поле</label><input type="text" id="c-symbol" value="В" maxlength="2"></div>
           </div>
           <div class="symRow" id="symRow">
             <button type="button" class="symPick" data-sym="🛡️">🛡️</button><button type="button" class="symPick" data-sym="🔮">🔮</button><button type="button" class="symPick" data-sym="🏹">🏹</button><button type="button" class="symPick" data-sym="🗡️">🗡️</button><button type="button" class="symPick" data-sym="🥷">🥷</button><button type="button" class="symPick" data-sym="🤖">🤖</button><button type="button" class="symPick" data-sym="🎯">🎯</button><button type="button" class="symPick" data-sym="💻">💻</button><button type="button" class="symPick" data-sym="✝️">✝️</button><button type="button" class="symPick" data-sym="💉">💉</button><button type="button" class="symPick" data-sym="🐺">🐺</button><button type="button" class="symPick" data-sym="🔨">🔨</button><button type="button" class="symPick" data-sym="🧙">🧙</button><button type="button" class="symPick" data-sym="🛸">🛸</button><button type="button" class="symPick" data-sym="❄️">❄️</button><button type="button" class="symPick" data-sym="🪓">🪓</button>
           </div>
+        </div>
 
-          <label>3 · Способности <span class="abCount" id="c-abCount">(выбрано 0 из 4)</span></label>
-          <p class="hint" style="margin-top:0">Тапните карточки, чтобы добавить способности (до 4). У выбранной способности появятся её параметры — сила, цена и перезарядка.</p>
+        <div class="card">
+          <h2>3 · Способности <span class="abCount" id="c-abCount">(выбрано 0 из 4)</span></h2>
+          <p class="cardHint">Тапните карточки, чтобы добавить способности (до 4). У выбранной способности появятся её параметры — сила, цена и перезарядка.</p>
           <div class="ablist" id="c-abilities"></div>
-
-          <div class="btnrow">
-            <button type="button" class="btn good" id="c-save">💾 Сохранить бойца</button>
-            <button type="button" class="btn" id="c-random">🎲 Случайный</button>
-            <button type="button" class="btn" id="c-delete" hidden>🗑 Удалить этого</button>
-            <button type="button" class="btn primary wide" id="c-toTeam">⚔️ Сохранить и сразу к командам</button>
-          </div>
-          <div class="hint" id="c-msg">Готовые бойцы появятся в разделе «Свои» при выборе команды и в справочнике 📚.</div>
         </div>
 
         <details id="c-advanced">
-          <summary>🔧 Тонкие настройки: характеристики и числа</summary>
+          <summary>4 · 🔧 Тонкие настройки: характеристики и числа</summary>
           <p class="hint" style="margin-top:4px">Это те же параметры, что выводятся из роли выше. Меняйте, только если хотите точной настройки.</p>
           <div class="row2">
             <div><label>База HP (класс)</label><input type="number" id="c-hpbase" value="10" min="0" max="40"></div>
@@ -646,12 +690,63 @@
           <label>Мин. дистанция без штрафа (для дальних)</label>
           <input type="number" id="c-minrange" value="0" min="0" max="4">
         </details>
+
+        <div class="card consActions">
+          <div class="btnrow" style="margin-top:0">
+            <button type="button" class="btn good" id="c-save">💾 Сохранить бойца</button>
+            <button type="button" class="btn" id="c-random">🎲 Случайный</button>
+            <button type="button" class="btn" id="c-delete" hidden>🗑 Удалить этого</button>
+            <button type="button" class="btn primary wide" id="c-toTeam">⚔️ Сохранить и сразу к командам</button>
+          </div>
+          <div class="hint" id="c-msg">Готовые бойцы появятся в разделе «Свои» при выборе команды и в справочнике 📚.</div>
+        </div>
       </div>
 
       <div class="card previewCard">
         <h2>📜 Лист персонажа</h2>
         <div id="c-preview"></div>
       </div>
+    </div>
+  </section>
+
+
+  <!-- ============ НАСТРОЙКИ ============ -->
+  <section id="settingsScr" hidden>
+    <div class="card">
+      <h2>🎨 Внешний вид</h2>
+      <label style="margin-top:0">Тема оформления</label>
+      <select id="themeSel2" class="themeSel2">
+        <option value="dark">🌙 Тёмная</option>
+        <option value="oled">⬛ OLED</option>
+        <option value="light">☀️ Светлая</option>
+        <option value="sepia">📜 Сепия</option>
+        <option value="crimson">🍷 Багрянец</option>
+        <option value="forest">🌲 Лес</option>
+      </select>
+      <label class="checkrow"><input type="checkbox" id="setUiAnim" checked> Анимации интерфейса</label>
+      <label class="checkrow"><input type="checkbox" id="setFx" checked> Эффекты боя (снаряды, взрывы, искры)</label>
+      <label class="checkrow"><input type="checkbox" id="setDmgNum" checked> Числа урона и лечения над бойцами</label>
+      <p class="hint">Тема также доступна в шапке над вкладками — оба выбора синхронизированы.</p>
+    </div>
+
+    <div class="card">
+      <h2>⚔️ Бой</h2>
+      <label class="checkrow"><input type="checkbox" id="setForecast" checked> Прогноз атаки перед ударом</label>
+      <label class="checkrow"><input type="checkbox" id="setHints" checked> Подсказки действий в бою</label>
+      <label class="checkrow"><input type="checkbox" id="setLog" checked> Показывать журнал боя</label>
+      <p class="hint">Остальные правила боя — условие победы, сложность ИИ, карта боя, дружественный огонь и скорость анимаций — настраиваются на экране «Команды» перед стартом боя.</p>
+    </div>
+
+    <div class="card">
+      <h2>🗑 Данные</h2>
+      <p class="cardHint">Сбросит темы, правила, настройки, сохранённые команды, своих бойцов, статистику боёв и настройки ИИ-генератора в этом браузере.</p>
+      <button type="button" class="btn" id="setResetAll" style="width:100%">🗑 Сбросить все настройки и сохранения</button>
+    </div>
+
+    <div class="card">
+      <h2>ℹ️ Об игре</h2>
+      <p class="cardHint">Симулятор поединков (reborn): командные бои 1–4 на сетке 14×9, фэнтези и киберпанк, конструктор и ИИ-генератор персонажей, PWA. Каждый боец управляется вручную или ИИ.</p>
+      <p class="hint">Проект на GitHub: <a href="https://github.com/Netevski/battle-simulator" target="_blank" rel="noopener">Netevski/battle-simulator</a></p>
     </div>
   </section>
 
@@ -711,6 +806,15 @@
     <div class="btnrow">
       <button type="button" class="btn good" id="fcConfirm" style="flex:1 1 100%">⚔ Нанести удар</button>
       <button type="button" class="btn" id="fcCancel" style="flex:1 1 100%">✕ Отмена</button>
+    </div>
+  </div>
+
+  <!-- ============ ИНФО БОЙЦА ============ -->
+  <div id="unitInfoBox" class="fcBox" hidden>
+    <div id="unitInfoTitle"></div>
+    <div id="unitInfoBody" style="max-height:52vh;overflow-y:auto"></div>
+    <div class="btnrow">
+      <button type="button" class="btn" id="unitInfoClose" style="flex:1 1 100%">✕ Закрыть</button>
     </div>
   </div>
 
@@ -932,6 +1036,118 @@ const PRESETS = [
   tier2Abilities:[{kind:"stun",name:"Заморозка"},{kind:"dash",name:"Скользящий шаг"}],
   tier3Abilities:[{kind:"aoe",name:"Ледяной взрыв",radius:1,mult:0.9},{kind:"zone",name:"Ледяное поле",zoneKind:"mud",value:3,rounds:2,range:4}]},
 ];
+
+/* Расширенные киты готовых бойцов: по дополнительной способности на уровень.
+   Баланс: сильные наборы компенсированы точечными правками статов ниже. */
+const EXTRA_ABILITIES = {
+  "Рыцарь": {
+    t1:[{kind:"dash",name:"Рывок в бой"}],
+    t2:[{kind:"self_buff",name:"Доспех стойкости",status:{status:"plating",label:"Доспех стойкости",rounds:2,dodgeMod:10}}],
+    t3:[{kind:"heal",name:"Полевая перевязка",value:12}]
+  },
+  "Маг": {
+    t1:[{kind:"evade",name:"Мерцание"}],
+    t2:[{kind:"zone",name:"Огненная зона",zoneKind:"fire",value:3,rounds:2,range:5,once:true}],
+    t3:[{kind:"self_buff",name:"Фокус аркан",status:{status:"focus",label:"Фокус аркан",rounds:2,accMod:-10}}]
+  },
+  "Лучник": {
+    t1:[{kind:"evade",name:"Перекат"}],
+    t2:[{kind:"venom",name:"Отравленные стрелы",value:2}],
+    t3:[{kind:"aoe",name:"Град стрел",radius:1,mult:0.7,once:true}]
+  },
+  "Плут": {
+    t1:[{kind:"stun",name:"Оглушающий укол",accMod:-15}],
+    t2:[{kind:"blink",name:"Шаг тени",range:2}],
+    t3:[{kind:"leech",name:"Кровопускание",value:40,accMod:-5,mult:1}]
+  },
+  "Ронин": {
+    t1:[{kind:"dash",name:"Рывок мечника"}],
+    t2:[{kind:"venom",name:"Яд на клинке",value:2}],
+    t3:[{kind:"self_buff",name:"Дух ронина",status:{status:"spirit",label:"Дух ронина",rounds:2,dodgeMod:10,accMod:-5}}]
+  },
+  "Киборг-танк": {
+    t1:[{kind:"guard",name:"Прикрыть щитом",value:15}],
+    t2:[{kind:"dash",name:"Рывковый сервопривод"}],
+    t3:[{kind:"leech",name:"Энергозабор",value:40,accMod:-5,mult:1}]
+  },
+  "Снайпер": {
+    t1:[{kind:"evade",name:"Смена позиции"}],
+    t2:[{kind:"venom",name:"Ядовитые патроны",value:2}],
+    t3:[{kind:"aoe",name:"Взрывной боеприпас",radius:1,mult:0.8,once:true}]
+  },
+  "Хакер": {
+    t1:[{kind:"dash",name:"Спринт"}],
+    t2:[{kind:"aoe",name:"ЭМИ-взрыв",radius:1,mult:0.8}],
+    t3:[{kind:"heal",name:"Патч союзника",value:14}]
+  },
+  "Жрец": {
+    t1:[{kind:"dash",name:"Поспешность"}],
+    t2:[{kind:"aura",name:"Аура света",affects:"ally",value:6}],
+    t3:[{kind:"attack",name:"Кара",accMod:0,mult:1.1,rider:{status:"weakened",label:"Кара",rounds:1,accMod:20}}]
+  },
+  "Медик": {
+    t1:[{kind:"evade",name:"Уйти в укрытие"}],
+    t2:[{kind:"dash",name:"Рывок медика"}],
+    t3:[{kind:"zone",name:"Дымовая завеса",zoneKind:"mud",value:3,rounds:2,range:4}]
+  },
+  "Паладин": {
+    t1:[{kind:"evade",name:"Упор щитом"}],
+    t2:[{kind:"dash",name:"Рывок паладина"}],
+    t3:[{kind:"attack",name:"Световой удар",accMod:0,mult:1.2,rider:{status:"weakened",label:"Свет",rounds:1,accMod:15}}]
+  },
+  "Чернокнижник": {
+    t1:[{kind:"dash",name:"Шаг в пустоте"}],
+    t2:[{kind:"self_buff",name:"Пакт крови",status:{status:"pact",label:"Пакт крови",rounds:2,dodgeMod:10}}],
+    t3:[{kind:"zone",name:"Круг боли",zoneKind:"fire",value:3,rounds:2,range:5,once:true}]
+  },
+  "Следопыт": {
+    t1:[{kind:"guard",name:"Волк прикрывает",value:15}],
+    t2:[{kind:"heal",name:"Перевязка ран",value:12}],
+    t3:[{kind:"blink",name:"Скрытый тропой",range:2}]
+  },
+  "Берсерк": {
+    t1:[{kind:"dash",name:"Бешеный рывок"}],
+    t2:[{kind:"venom",name:"Зазубренный топор",value:2}],
+    t3:[{kind:"stun",name:"Оглушающий удар рукоятью",accMod:-10}]
+  },
+  "Дроновод": {
+    t1:[{kind:"dash",name:"Манёвр дрона"}],
+    t2:[{kind:"venom",name:"Вирус дрона",value:2}],
+    t3:[{kind:"self_buff",name:"Энергополе",status:{status:"plating",label:"Энергополе",rounds:2,dodgeMod:15}}]
+  },
+  "Крио-техник": {
+    t1:[{kind:"evade",name:"Скользкое укрытие"}],
+    t2:[{kind:"heal",name:"Терморемонт",value:12}],
+    t3:[{kind:"guard",name:"Ледяной щит",value:20}]
+  }
+};
+for (const p of PRESETS){
+  const ex = EXTRA_ABILITIES[p.name];
+  if (!ex) continue;
+  if (ex.t1) p.abilities = ex.t1.concat(p.abilities || []);
+  if (ex.t2) p.tier2Abilities = (p.tier2Abilities || []).concat(ex.t2);
+  if (ex.t3) p.tier3Abilities = (p.tier3Abilities || []).concat(ex.t3);
+}
+/* Баланс: точечные правки самых перегруженных наборов */
+const PRESET_TWEAKS = {
+  "Маг":{accuracy:66},
+  "Снайпер":{crit:20, dmgMax:20},
+  "Плут":{dodge:16},
+  "Ронин":{crit:24},
+  "Киборг-танк":{armor:5},
+  "Берсерк":{dmgMax:16},
+  "Чернокнижник":{hpBase:4}
+};
+for (const p of PRESETS){
+  const tw = PRESET_TWEAKS[p.name];
+  if (!tw) continue;
+  for (const k in tw) if (typeof p[k] === "number") p[k] = tw[k];
+}
+{
+  const mage = PRESETS.find(p => p.name === "Маг");
+  const mageAoe = mage && (mage.abilities || []).find(a => a.kind === "aoe");
+  if (mageAoe) mageAoe.mult = 0.9;
+}
 
 const MECHANICS = [
  {t:"Ход боя", d:"Каждый раунд бойцы ходят в порядке инициативы (её стат + случайное 0–5). В свой ход боец может переместиться на очки движения (MP) и выполнить одно действие: атаку или способность. Порядок «ходить → действовать → ходить» свободный; рывок даёт ещё MP."},
@@ -1227,6 +1443,7 @@ function tokenEl(u){
   return document.querySelector(`#board [data-x="${u.x}"][data-y="${u.y}"] .tok`);
 }
 function floatText(x, y, text, color, size = 20){
+  if (S.showDmgNumbers === false) return;
   const c = cellRect(x, y); if (!c) return;
   const s = document.createElement("div");
   s.className = "floatnum";
@@ -2115,7 +2332,7 @@ function renderBoard(){
   let html = "";
   for (let y = 0; y < H; y++){
     for (let x = 0; x < W; x++){
-      const t = tileAt(x,y);
+      const t = GRID[y] ? tileAt(x,y) : T_EMPTY;
       let cls = "cell";
       if (t === T_WALL) cls += " t-wall"; else if (t === T_COV) cls += " t-cover"; else if (t === T_RG) cls += " t-rough";
       const u = pos.get(key(x,y));
@@ -2186,30 +2403,41 @@ function renderHud(){
     const st = chip.querySelector(".st");
     if (st) st.textContent = statusStr(u) !== "—" ? "⏳ " + statusStr(u) : "";
   }
-  $("turnBanner").textContent = S.over ? "" :
-    (S.current ? (S.current.control === "ai" ? `🤖 Ход: ${S.current.name} (ИИ)` : `⚔️ Ход: ${S.current.name}`) : "");
+  const tb = $("turnBanner");
+  const tbText = S.over ? "" : (S.current ? (S.current.control === "ai" ? `🤖 Ход: ${S.current.name} (ИИ)` : `⚔️ Ход: ${S.current.name}`) : "");
+  if (tb.textContent !== tbText){
+    tb.textContent = tbText;
+    tb.classList.remove("bump"); void tb.offsetWidth; tb.classList.add("bump");
+  }
 }
 function bestTarget(unit){
   const list = foesOf(unit).filter(f => attackModifiers(unit, f).ok).sort((a,b) => a.hp - b.hp);
   return list[0] || null;
 }
+const ACTION_CATEGORIES = [
+  {title:"⚔️ Атаки", kinds:["power_attack","charge","venom","stun","attack","leech"]},
+  {title:"💥 Площадь и зоны", kinds:["aoe","zone"]},
+  {title:"💚 Поддержка", kinds:["heal","cleanse","guard"]},
+  {title:"🏃 Движение и защита", kinds:["dash","evade","blink","self_buff"]}
+];
 function renderControls(){
   const manual = S.current && S.current.control === "player" && !S.busy && !S.over && S.current.hp > 0;
   const btnAttack = $("btnAttack"), btnMove = $("btnMove"),
         btnAI = $("btnAI"), btnEnd = $("btnEnd");
   const abBox = $("abilityBtns");
   const hintEl = $("battleHint");
+  const setHint = t => { if (S.showHints !== false) hintEl.textContent = t; };
   abBox.innerHTML = "";
   $("passives").textContent = "";
   if (!manual){
     btnAttack.disabled = btnMove.disabled = btnAI.disabled = btnEnd.disabled = true;
     btnMove.classList.remove("active", "tgtactive");
     if (hintEl){
-      if (S.over) hintEl.textContent = "";
-      else if (S.current && S.current.hp <= 0) hintEl.textContent = `💀 ${S.current.name} погиб — ход закончится автоматически.`;
-      else if (S.current && S.current.control === "ai") hintEl.textContent = `🤖 Ходит ${S.current.name} (ИИ) — следите за полем и журналом.`;
-      else if (S.current) hintEl.textContent = `⏳ ${S.current.name} перемещается…`;
-      else hintEl.textContent = "";
+      if (S.over) setHint("");
+      else if (S.current && S.current.hp <= 0) setHint(`💀 ${S.current.name} погиб — ход закончится автоматически.`);
+      else if (S.current && S.current.control === "ai") setHint(`🤖 Ходит ${S.current.name} (ИИ) — следите за полем и журналом.`);
+      else if (S.current) setHint(`⏳ ${S.current.name} перемещается…`);
+      else setHint("");
     }
     return;
   }
@@ -2226,12 +2454,9 @@ function renderControls(){
   btnEnd.textContent = `Конец хода · действий: ${S.actionsLeft || 0}`;
   const passives = [];
   for (const ab of S.current.abilities){
-    if (ab.kind === "blink" && S.blinkUsed) continue;
-    if (ab.kind === "aura"){
-      passives.push(`🔮 ${ab.name}: ${abilityDesc(ab)}`);
-      continue;
-    }
-    if (!hasActions()) continue;
+    if (ab.kind === "aura") passives.push(`🔮 ${ab.name}: ${abilityDesc(ab)}`);
+  }
+  const makeAbilityBtn = ab => {
     const b = document.createElement("button");
     b.className = "btn abilityBtn" + (S.targetMode && S.targetAbility === ab ? " tgtactive" : "");
     const cst = abilityCost(ab);
@@ -2247,21 +2472,38 @@ function renderControls(){
     if (!afford) b.disabled = true;
     b.title = sub;
     b.onclick = () => manualAbility(ab);
-    abBox.appendChild(b);
+    return b;
+  };
+  if (hasActions()){
+    for (const cat of ACTION_CATEGORIES){
+      const catAbs = S.current.abilities.filter(ab => cat.kinds.includes(ab.kind) && !(ab.kind === "blink" && S.blinkUsed));
+      if (!catAbs.length) continue;
+      const catDiv = document.createElement("div");
+      catDiv.className = "abCat";
+      const catTitle = document.createElement("div");
+      catTitle.className = "abCatTitle";
+      catTitle.textContent = cat.title;
+      catDiv.appendChild(catTitle);
+      const grid = document.createElement("div");
+      grid.className = "abCatGrid";
+      for (const ab of catAbs) grid.appendChild(makeAbilityBtn(ab));
+      catDiv.appendChild(grid);
+      abBox.appendChild(catDiv);
+    }
   }
   $("passives").textContent = passives.join("  ·  ");
   if (hintEl){
     const u = S.current;
-    if (S.targetMode === "aoe") hintEl.textContent = "💥 Тапните по врагу — это центр взрыва. Тапните ещё раз по нему же, чтобы применить.";
-    else if (S.targetMode === "heal") hintEl.textContent = `💚 ${u.name}: тапните по союзнику в зелёной рамке, чтобы его вылечить.`;
-    else if (S.targetMode === "cleanse") hintEl.textContent = `🧹 ${u.name}: тапните по союзнику, с которого снять яд или ослабление.`;
-    else if (S.targetMode === "guard") hintEl.textContent = `🛡️ ${u.name}: тапните по союзнику рядом, чтобы прикрыть его.`;
-    else if (S.targetMode === "zone") hintEl.textContent = `🔥 ${u.name}: тапните по клетке, куда поставить зону.`;
-    else if (S.targetMode === "blink") hintEl.textContent = `✨ ${u.name}: тапните по подсвеченной клетке, чтобы прыгнуть туда.`;
-    else if (!hasActions()) hintEl.textContent = "Действий больше нет — можно ещё походить (если остались MP) или нажать «Конец хода».";
-    else if (bt) hintEl.textContent = `⚔️ ${u.name} может атаковать ${bt.name} (${attackModifiers(u, bt).chance}%) — тапните по врагу или кнопке «Атака». Зелёные точки — куда можно дойти.`;
-    else if (S.mp > 0) hintEl.textContent = "🚶 Нет врагов в досягаемости — подойдите ближе: тапните по зелёной клетке.";
-    else hintEl.textContent = "Ходов не осталось — нажмите «Конец хода».";
+    if (S.targetMode === "aoe") setHint("💥 Тапните по врагу — это центр взрыва. Тапните ещё раз по нему же, чтобы применить.");
+    else if (S.targetMode === "heal") setHint(`💚 ${u.name}: тапните по союзнику в зелёной рамке, чтобы его вылечить.`);
+    else if (S.targetMode === "cleanse") setHint(`🧹 ${u.name}: тапните по союзнику, с которого снять яд или ослабление.`);
+    else if (S.targetMode === "guard") setHint(`🛡️ ${u.name}: тапните по союзнику рядом, чтобы прикрыть его.`);
+    else if (S.targetMode === "zone") setHint(`🔥 ${u.name}: тапните по клетке, куда поставить зону.`);
+    else if (S.targetMode === "blink") setHint(`✨ ${u.name}: тапните по подсвеченной клетке, чтобы прыгнуть туда.`);
+    else if (!hasActions()) setHint("Действий больше нет — можно ещё походить (если остались MP) или нажать «Конец хода».");
+    else if (bt) setHint(`⚔️ ${u.name} может атаковать ${bt.name} (${attackModifiers(u, bt).chance}%) — тапните по врагу или кнопке «Атака». Зелёные точки — куда можно дойти. Долгий тап по бойцу — его способности.`);
+    else if (S.mp > 0) setHint("🚶 Нет врагов в досягаемости — подойдите ближе: тапните по зелёной клетке.");
+    else setHint("Ходов не осталось — нажмите «Конец хода».");
   }
 }
 
@@ -2329,12 +2571,50 @@ function startTutorial(){
   for (let x = knight.x; x <= ronin.x; x++) GRID[knight.y][x] = T_EMPTY;
   tutorShow();
 }
+function loadBoolSetting(key, def){ try{ const v = localStorage.getItem(key); return v === null ? def : v === "1"; }catch(e){ return def; } }
+function saveBoolSetting(key, val){ try{ localStorage.setItem(key, val ? "1" : "0"); }catch(e){} }
+function applySettings(){
+  S.showForecast = loadBoolSetting("battle_set_forecast", true);
+  S.showHints = loadBoolSetting("battle_set_hints", true);
+  S.showLog = loadBoolSetting("battle_set_log", true);
+  S.showFx = loadBoolSetting("battle_set_fx", true);
+  S.showDmgNumbers = loadBoolSetting("battle_set_dmgnum", true);
+  const uiAnim = loadBoolSetting("battle_set_uianim", true);
+  document.body.classList.toggle("no-ui-anim", !uiAnim);
+  document.body.classList.toggle("no-fx", !S.showFx);
+  const logCard = $("logCard"); if (logCard) logCard.hidden = !S.showLog;
+  const setChk = (id, val) => { const el = $(id); if (el) el.checked = val; };
+  setChk("setForecast", S.showForecast); setChk("setHints", S.showHints); setChk("setLog", S.showLog);
+  setChk("setFx", S.showFx); setChk("setDmgNum", S.showDmgNumbers); setChk("setUiAnim", uiAnim);
+}
+function initSettingsUI(){
+  applySettings();
+  const bind = (id, key) => { const el = $(id); if (el) el.addEventListener("change", e => { saveBoolSetting(key, e.target.checked); applySettings(); if (S.units && S.units.length) renderAll(); }); };
+  bind("setForecast", "battle_set_forecast");
+  bind("setHints", "battle_set_hints");
+  bind("setLog", "battle_set_log");
+  bind("setFx", "battle_set_fx");
+  bind("setDmgNum", "battle_set_dmgnum");
+  bind("setUiAnim", "battle_set_uianim");
+  const resetBtn = $("setResetAll");
+  let armed = false, resetTimer = null;
+  if (resetBtn) resetBtn.addEventListener("click", () => {
+    if (!armed){
+      armed = true;
+      resetBtn.textContent = "⚠️ Точно сбросить всё? Нажмите ещё раз";
+      resetTimer = setTimeout(() => { armed = false; resetBtn.textContent = "🗑 Сбросить все настройки и сохранения"; }, 3500);
+      return;
+    }
+    clearTimeout(resetTimer);
+    try { Object.keys(localStorage).filter(k => k.startsWith("battle_")).forEach(k => localStorage.removeItem(k)); } catch(e) {}
+    location.reload();
+  });
+}
 const THEME_NAMES = ["dark","oled","light","sepia","crimson","forest"];
 function applyTheme(name, save){
   if (!THEME_NAMES.includes(name)) name = "dark";
   document.documentElement.dataset.theme = name;
-  const sel = $("themeSel");
-  if (sel) sel.value = name;
+  document.querySelectorAll("#themeSel,#themeSel2").forEach(el => { el.value = name; });
   if (save !== false){ try { localStorage.setItem("battle_theme", name); } catch {} }
   try {
     const meta = document.querySelector('meta[name="theme-color"]');
@@ -2346,8 +2626,7 @@ function initThemeUI(){
   let saved = "dark";
   try { saved = localStorage.getItem("battle_theme") || document.documentElement.dataset.theme || "dark"; } catch {}
   applyTheme(saved, false);
-  const sel = $("themeSel");
-  if (sel) sel.addEventListener("change", e => applyTheme(e.target.value));
+  document.querySelectorAll("#themeSel,#themeSel2").forEach(sel => { if (sel) sel.addEventListener("change", e => applyTheme(e.target.value)); });
 }
 function initRulesUI(){
   try {
@@ -2448,6 +2727,10 @@ $("fcConfirm").addEventListener("click", confirmForecast);
 $("fcCancel").addEventListener("click", closeForecast);
 function manualAttackTarget(target){
   if (!hasActions()) return;
+  if (S.showForecast === false){
+    resolveAttack(S.current, target, {label:"атака"}).then(() => { tutorHook("attack"); renderAll(); maybeAutoEnd(); });
+    return;
+  }
   openForecast(null, target);
 }
 function manualAbility(ab){
@@ -2520,6 +2803,10 @@ function manualAbility(ab){
   maybeAutoEnd();
 }
 function manualAttackAbility(ability, target){
+  if (S.showForecast === false){
+    useAttackAbility(S.current, ability, target).then(() => { tutorHook("ability"); renderAll(); maybeAutoEnd(); });
+    return;
+  }
   openForecast(ability, target);
 }
 async function manualTargetedApply(target){
@@ -2731,22 +3018,22 @@ function defaultAbility(kind){
   return ab;
 }
 const AB_PARAM_SPEC = {
-  power_attack:[["accMod","точн. Δ"],["mult","урон ×"],["knockback","отброс"],["cost","цена"],["cd","КД"]],
-  charge:[["accMod","точн. Δ"],["mult","урон ×"],["knockback","отброс"],["cost","цена"],["cd","КД"]],
-  venom:[["value","яд/ход"],["knockback","отброс"],["cost","цена"],["cd","КД"]],
-  stun:[["accMod","точн. Δ"],["cost","цена"],["cd","КД"]],
-  attack:[["accMod","точн. Δ"],["mult","урон ×"],["knockback","отброс"],["cost","цена"],["cd","КД"],["riderStatus","статус","text"],["riderLabel","метка","text"],["riderRounds","ходы"],["riderPower","урон/ход"],["riderAcc","точн.носит."],["riderDodge","укл.носит."]],
-  aoe:[["radius","радиус"],["mult","урон ×"],["cost","цена"],["cd","КД"]],
-  heal:[["value","лечение"],["cost","цена"],["cd","КД"]],
-  cleanse:[["cost","цена"],["cd","КД"]],
-  guard:[["value","защита −%"],["cost","цена"],["cd","КД"]],
-  dash:[["cost","цена"],["cd","КД"]],
-  evade:[["cost","цена"],["cd","КД"]],
-  self_buff:[["statusName","статус","text"],["statusLabel","метка","text"],["rounds","ходы"],["accMod","точн. Δ"],["dodgeMod","уклонение +"],["cost","цена"],["cd","КД"]],
-  blink:[["range","радиус"],["cost","цена"],["cd","КД"]],
-  zone:[["value","сила"],["rounds","ходы"],["range","радиус"],["cost","цена"],["cd","КД"]],
+  power_attack:[["accMod","шанс попасть ±"],["mult","урон ×"],["knockback","отброс"],["cost","цена ресурса"],["cd","перезарядка, ходов"]],
+  charge:[["accMod","шанс попасть ±"],["mult","урон ×"],["knockback","отброс"],["cost","цена ресурса"],["cd","перезарядка, ходов"]],
+  venom:[["value","яд/ход"],["knockback","отброс"],["cost","цена ресурса"],["cd","перезарядка, ходов"]],
+  stun:[["accMod","шанс попасть ±"],["cost","цена ресурса"],["cd","перезарядка, ходов"]],
+  attack:[["accMod","шанс попасть ±"],["mult","урон ×"],["knockback","отброс"],["cost","цена ресурса"],["cd","перезарядка, ходов"],["riderStatus","статус","text"],["riderLabel","метка","text"],["riderRounds","ходы"],["riderPower","урон/ход"],["riderAcc","точн.носит."],["riderDodge","укл.носит."]],
+  aoe:[["radius","радиус"],["mult","урон ×"],["cost","цена ресурса"],["cd","перезарядка, ходов"]],
+  heal:[["value","лечение"],["cost","цена ресурса"],["cd","перезарядка, ходов"]],
+  cleanse:[["cost","цена ресурса"],["cd","перезарядка, ходов"]],
+  guard:[["value","защита −%"],["cost","цена ресурса"],["cd","перезарядка, ходов"]],
+  dash:[["cost","цена ресурса"],["cd","перезарядка, ходов"]],
+  evade:[["cost","цена ресурса"],["cd","перезарядка, ходов"]],
+  self_buff:[["statusName","статус","text"],["statusLabel","метка","text"],["rounds","ходы"],["accMod","шанс попасть ±"],["dodgeMod","уклонение +"],["cost","цена ресурса"],["cd","перезарядка, ходов"]],
+  blink:[["range","радиус"],["cost","цена ресурса"],["cd","перезарядка, ходов"]],
+  zone:[["value","сила"],["rounds","ходы"],["range","радиус"],["cost","цена ресурса"],["cd","перезарядка, ходов"]],
   aura:[["value","сила"]],
-  leech:[["accMod","точн. Δ"],["mult","урон ×"],["value","лечение %"],["cost","цена"],["cd","КД"]],
+  leech:[["accMod","шанс попасть ±"],["mult","урон ×"],["value","лечение %"],["cost","цена ресурса"],["cd","перезарядка, ходов"]],
 };
 const AB_PARAM_DEFAULTS = {
   power_attack:{accMod:-25, mult:1.5, knockback:0, cost:20, cd:2},
@@ -2817,9 +3104,10 @@ function saveCustomPresetsList(arr){
 }
 function switchMainTab(tab){
   if (tab === "codex"){ openCodex(); return; }
-  const teams = $("tabTeams"), cons = $("constructorScr");
+  const teams = $("tabTeams"), cons = $("constructorScr"), sett = $("settingsScr");
   if (teams) teams.hidden = tab !== "teams";
   if (cons) cons.hidden = tab !== "constructor";
+  if (sett) sett.hidden = tab !== "settings";
   document.querySelectorAll("#mainTabs [data-mtab]").forEach(b => {
     b.classList.toggle("sel", b.dataset.mtab === tab);
   });
@@ -2883,9 +3171,10 @@ function renderConstructorPreview(){
     <div class="previewHero"><span class="sym n bigSym">${escapeHtml(p.symbol)}</span>
     <h2>${escapeHtml(p.name)}</h2>
     <div class="previewSummary">${escapeHtml(rangeTxt)} · HP ${ds.maxHp} · урон ${ds.dmgMin}–${ds.dmgMax} · точность ${ds.accuracy}%</div></div>
+    <details class="previewFull"><summary>📜 Полный лист и способности</summary>
     <div class="statgrid">${stats.map(([k,v]) => `<div><span>${escapeHtml(k)}</span><b>${escapeHtml(String(v))}</b></div>`).join("")}</div>
     <h3 class="codexH">Способности</h3>
-    ${abs}`;
+    ${abs}</details>`;
 }
 function saveConstructor(){
   const p = collectConstructor();
@@ -3003,20 +3292,13 @@ function fillConstructorFromPreset(){
   renderConstructorPreview();
 }
 const CONSTRUCTOR_TEMPLATES = {
-  tank:    {name:"Страж", symbol:"🛡️", hpBase:28, scores:{STR:16,DEX:10,CON:17,INT:8,WIS:12,CHA:12}, acc:62, dmin:7, dmax:12, armor:5, dodge:4, crit:8, move:4, init:3, range:1, minRange:0, resource:"Стойкость"},
-  striker: {name:"Дуэлянт", symbol:"🪓", hpBase:18, scores:{STR:16,DEX:13,CON:14,INT:8,WIS:10,CHA:10}, acc:68, dmin:9, dmax:15, armor:2, dodge:8, crit:14, move:5, init:4, range:1, minRange:0, resource:"Стойкость"},
-  archer:  {name:"Лучник", symbol:"🏹", hpBase:8, scores:{STR:12,DEX:17,CON:12,INT:10,WIS:14,CHA:9}, acc:70, dmin:7, dmax:12, armor:1, dodge:10, crit:16, move:6, init:5, range:7, minRange:2, resource:"Выносливость"},
-  caster:  {name:"Маг", symbol:"🔮", hpBase:4, scores:{STR:8,DEX:12,CON:10,INT:17,WIS:13,CHA:11}, acc:68, dmin:10, dmax:18, armor:0, dodge:8, crit:13, move:4, init:5, range:6, minRange:2, resource:"Мана"},
-  support: {name:"Жрец", symbol:"✝️", hpBase:8, scores:{STR:10,DEX:11,CON:13,INT:12,WIS:17,CHA:13}, acc:63, dmin:6, dmax:10, armor:2, dodge:9, crit:9, move:5, init:5, range:5, minRange:1, resource:"Мана"},
-  assassin:{name:"Ассасин", symbol:"🗡️", hpBase:10, scores:{STR:11,DEX:17,CON:12,INT:11,WIS:9,CHA:14}, acc:70, dmin:7, dmax:12, armor:1, dodge:18, crit:20, move:6, init:6, range:1, minRange:0, resource:"Токсин"},
+  tank:    {name:"Страж", symbol:"🛡️", hpBase:28, scores:{STR:16,DEX:10,CON:17,INT:8,WIS:12,CHA:12}, acc:62, dmin:7, dmax:12, armor:5, dodge:4, crit:8, move:4, init:3, range:1, minRange:0, resource:"Стойкость", abilities:["power_attack","guard","evade"]},
+  striker: {name:"Дуэлянт", symbol:"🪓", hpBase:18, scores:{STR:16,DEX:13,CON:14,INT:8,WIS:10,CHA:10}, acc:68, dmin:9, dmax:15, armor:2, dodge:8, crit:14, move:5, init:4, range:1, minRange:0, resource:"Стойкость", abilities:["power_attack","charge","dash"]},
+  archer:  {name:"Лучник", symbol:"🏹", hpBase:8, scores:{STR:12,DEX:17,CON:12,INT:10,WIS:14,CHA:9}, acc:70, dmin:7, dmax:12, armor:1, dodge:10, crit:16, move:6, init:5, range:7, minRange:2, resource:"Выносливость", abilities:["power_attack","dash","venom"]},
+  caster:  {name:"Маг", symbol:"🔮", hpBase:4, scores:{STR:8,DEX:12,CON:10,INT:17,WIS:13,CHA:11}, acc:68, dmin:10, dmax:18, armor:0, dodge:8, crit:13, move:4, init:5, range:6, minRange:2, resource:"Мана", abilities:["aoe","heal","blink"]},
+  support: {name:"Жрец", symbol:"✝️", hpBase:8, scores:{STR:10,DEX:11,CON:13,INT:12,WIS:17,CHA:13}, acc:63, dmin:6, dmax:10, armor:2, dodge:9, crit:9, move:5, init:5, range:5, minRange:1, resource:"Мана", abilities:["heal","cleanse","guard"]},
+  assassin:{name:"Ассасин", symbol:"🗡️", hpBase:10, scores:{STR:11,DEX:17,CON:12,INT:11,WIS:9,CHA:14}, acc:70, dmin:7, dmax:12, armor:1, dodge:18, crit:20, move:6, init:6, range:1, minRange:0, resource:"Токсин", abilities:["venom","dash","evade"]},
 };
-function updateAbilitiesCount(){
-  const el = $("c-abCount");
-  if (!el) return;
-  const n = document.querySelectorAll("#c-abilities .abchk:checked").length;
-  el.textContent = `(выбрано ${n} из 4)`;
-  el.classList.toggle("full", n >= 4);
-}
 function applyConstructorTemplate(key){
   const t = CONSTRUCTOR_TEMPLATES[key];
   if (!t) return;
@@ -3031,14 +3313,36 @@ function applyConstructorTemplate(key){
   set("c-str", t.scores.STR); set("c-dex", t.scores.DEX); set("c-con", t.scores.CON);
   set("c-int", t.scores.INT); set("c-wis", t.scores.WIS); set("c-cha", t.scores.CHA);
   set("c-resource", t.resource);
-  $("c-msg").textContent = "Роль применена — теперь выберите способности ниже и сохраните бойца.";
+  document.querySelectorAll("#c-abilities .abchk").forEach(c => { c.checked = false; c.dispatchEvent(new Event("change", {bubbles:true})); });
+  for (const kind of (t.abilities || [])){
+    const chk = document.querySelector(`#c-abilities .abchk[value="${kind}"]`);
+    if (chk){ chk.checked = true; chk.dispatchEvent(new Event("change", {bubbles:true})); }
+  }
+  $("c-msg").textContent = "Роль применена: характеристики и способности выбраны — можно поменять под себя и сохранить.";
   renderConstructorPreview();
 }
+
+function updateAbilitiesCount(){
+  const el = $("c-abCount");
+  if (!el) return;
+  const n = document.querySelectorAll("#c-abilities .abchk:checked").length;
+  el.textContent = `(выбрано ${n} из 4)`;
+  el.classList.toggle("full", n >= 4);
+}
 function initConstructor(){
-  $("c-abilities").innerHTML = AB_KINDS.map(k =>
-    `<div class="abitem"><label><input type="checkbox" class="abchk" value="${k}">
-       <span><b>${ABILITIES[k].name}</b><small>${ABILITIES[k].desc}</small></span></label>
-     ${abilityParamsHTML(k)}</div>`).join("");
+  const consCats = ACTION_CATEGORIES.concat([{title:"🔮 Пассив", kinds:["aura"]}]);
+  let abHtml = "";
+  for (const cat of consCats){
+    const kinds = cat.kinds.filter(k => AB_KINDS.includes(k));
+    if (!kinds.length) continue;
+    abHtml += `<div class="abCatTitle">${escapeHtml(cat.title)}</div>`;
+    for (const k of kinds){
+      abHtml += `<div class="abitem"><label><input type="checkbox" class="abchk" value="${k}">
+           <span><b>${ABILITIES[k].name}</b><small>${ABILITIES[k].desc}</small></span></label>
+         ${abilityParamsHTML(k)}</div>`;
+    }
+  }
+  $("c-abilities").innerHTML = abHtml;
   refreshConstructorBase();
   $("c-loadbase").addEventListener("click", fillConstructorFromPreset);
   $("c-save").addEventListener("click", saveConstructor);
@@ -3058,6 +3362,13 @@ function initConstructor(){
     if (!b) return;
     const inp = document.getElementById("c-symbol");
     if (inp) inp.value = b.dataset.sym;
+    renderConstructorPreview();
+  });
+  const rndNameBtn = $("c-randomName");
+  if (rndNameBtn) rndNameBtn.addEventListener("click", () => {
+    const names = ["Странник","Дуэлянт","Хранитель","Тень","Ветеран","Мистик","Рейдер","Страж","Пилигрим","Охотник","Молот","Сокол","Звезда","Шторм","Пепел"];
+    const inp = document.getElementById("c-name");
+    if (inp) inp.value = names[rnd(0, names.length - 1)];
     renderConstructorPreview();
   });
   $("c-abilities").addEventListener("change", e => {
@@ -3093,7 +3404,6 @@ function initConstructor(){
   updateAbilitiesCount();
   renderConstructorPreview();
 }
-
 
 const sideSlots = {A:[], B:[]};
 let slotSeq = 0;
@@ -3582,8 +3892,67 @@ function openFighterDetail(idx){
 }
 
 /* ================= Обработчики ================= */
+/* Просмотр бойца: долгий тап или двойной тап по его клетке */
+let suppressBoardClickUntil = 0;
+function openUnitInfo(unit){
+  if (!unit) return;
+  $("unitInfoTitle").innerHTML = `<b>${escapeHtml(unit.name)}</b> · ${unit.side === "A" ? "🔵 Синие" : "🔴 Красные"}${unit.control === "ai" ? " · 🤖 ИИ" : " · 👤 Игрок"}${unit.isCaptain ? " · 👑 Капитан" : ""}`;
+  const rangeTxt = unit.range <= 1 ? "мили (вплотную)"
+    : `дальняя, до ${unit.range}${unit.minRange ? ` (штраф вплотную < ${unit.minRange})` : ""}`;
+  const stats = [
+    ["Здоровье", `${unit.hp}/${unit.maxHp}`],
+    ["Уровень", `⭐ ${unit.tier || 1}`],
+    ["Точность", unit.accuracy + "%"],
+    ["Уклонение", unit.dodge + "%"],
+    ["Крит", `${unit.crit}% ×${unit.critMult || 1.5}`],
+    ["Урон", `${unit.dmgMin}–${unit.dmgMax}`],
+    ["Броня", unit.armor],
+    ["Ход (MP)", unit.move],
+    ["Дальность", rangeTxt],
+    ["Ресурс", `${resourceIconFor(unit.resourceName)} ${unit.resourceName} ${unit.resource || 0}/${unit.resourceMax || RESOURCE_MAX_DEFAULT}`],
+    ["Статусы", statusStr(unit)]
+  ];
+  const absHtml = unit.abilities.length
+    ? unit.abilities.map(ab => {
+        const cst = abilityCost(ab);
+        const cdl = cdLeft(unit, ab);
+        return `<div class="abcard"><b>${escapeHtml(ab.name || ABILITIES[ab.kind].name)}</b><span class="abkind">${KIND_TAGS[ab.kind] || ""}${cst > 0 ? " · " + cst + " " + resourceIconFor(unit.resourceName) : ""}${cdl > 0 ? " · ⏳ ещё " + cdl + " ход(ов)" : ""}${ab.once ? " · 1 раз за бой" : ""}</span><p>${escapeHtml(abilityDetailText(ab))}</p></div>`;
+      }).join("")
+    : `<div class="abcard"><p>Без способностей — только обычная атака.</p></div>`;
+  $("unitInfoBody").innerHTML =
+    `<div class="statgrid">${stats.map(([k,v]) => `<div><span>${escapeHtml(k)}</span><b>${escapeHtml(String(v))}</b></div>`).join("")}</div>` +
+    `<h3 class="codexH">Способности</h3>${absHtml}`;
+  $("unitInfoBox").hidden = false;
+  $("unitInfoBody").scrollTop = 0;
+}
+function closeUnitInfo(){ $("unitInfoBox").hidden = true; }
+$("unitInfoClose").addEventListener("click", closeUnitInfo);
+$("board").addEventListener("dblclick", e => {
+  const c = e.target.closest("[data-x]");
+  if (!c) return;
+  const u = unitAt(+c.dataset.x, +c.dataset.y);
+  if (u) openUnitInfo(u);
+});
+let longPressTimer = null;
+$("board").addEventListener("pointerdown", e => {
+  const c = e.target.closest("[data-x]");
+  if (!c) return;
+  const u = unitAt(+c.dataset.x, +c.dataset.y);
+  if (!u) return;
+  longPressTimer = setTimeout(() => {
+    suppressBoardClickUntil = Date.now() + 800;
+    openUnitInfo(u);
+    try { if (navigator.vibrate) navigator.vibrate(30); } catch (err) {}
+  }, 550);
+});
+for (const evName of ["pointerup", "pointerleave", "pointercancel"]){
+  $("board").addEventListener(evName, () => {
+    if (longPressTimer){ clearTimeout(longPressTimer); longPressTimer = null; }
+  });
+}
 $("board").addEventListener("click", async e => {
   const c = e.target.closest("[data-x]");
+  if (Date.now() < suppressBoardClickUntil) return;
   if (!c || S.busy || S.over) return;
   const u = S.current;
   if (!u || u.control !== "player" || u.hp <= 0) return;
@@ -4064,7 +4433,7 @@ async function onAIGenerate(){
     btn.textContent = oldText;
   }
 }
-$("openAI1").addEventListener("click", openAIOverlay);
+$("openAI2").addEventListener("click", openAIOverlay);
 $("aiClose").addEventListener("click", () => { $("aiOverlay").hidden = true; });
 $("aiProvider").addEventListener("change", () => {
   const p = AI_PROVIDERS[$("aiProvider").value];
@@ -4109,6 +4478,7 @@ function initAnimSetting(){
 initAnimSetting();
 initRulesUI();
 initThemeUI();
+initSettingsUI();
 initConstructor();
 if ("serviceWorker" in navigator){ navigator.serviceWorker.register("sw.js").catch(() => {}); }
 
