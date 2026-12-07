@@ -1,4 +1,4 @@
-const CACHE = "battle-sim-v2";
+const CACHE = "battle-sim-v3";
 const ASSETS = ["battle_simulator.html", "manifest.webmanifest", "icon.svg"];
 
 self.addEventListener("install", e => {
