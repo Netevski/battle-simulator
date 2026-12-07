@@ -1,0 +1,16 @@
+{
+  "name": "Симулятор поединков",
+  "short_name": "Поединки",
+  "description": "Командные тактические бои на сетке: фэнтези и киберпанк, конструктор и ИИ-генератор персонажей",
+  "lang": "ru",
+  "start_url": "battle_simulator.html",
+  "scope": ".",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "maskable" }
+  ]
+}
