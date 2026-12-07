@@ -938,7 +938,7 @@ const MECHANICS = [
  {t:"Попадание", d:"Шанс попадания = Точность атакующего − Уклонение защитника − штрафы (дистанция, укрытие, местность, ауры, стража) + бонусы (ауры, окружение). Результат ограничивается диапазоном 5–95%, затем бросается 1–100."},
  {t:"Дистанция и линия огня", d:"Мили — соседняя клетка, включая диагонали. Дальняя атака требует прямой видимости: стены «#» обзор блокируют полностью, укрытие «C» обзор не мешает, но даёт −20% по укрытому бойцу. Стрельба с дистанции меньше минимальной — штраф 35%, на предельной дальности — 10%."},
  {t:"Местность и укрытия", d:"«~» — пересечённая местность: вход стоит 2 MP, и по бойцу на ней труднее попасть (−10%). Укрытие «C» непроходимо, но стоя вплотную к нему вы получаете −20% к шансу по себе от стрелков."},
- {t:"Окружение", d:"Если защитника вплотную окружают два и более врага, ему сложнее уклоняться: +10% к шансу попадания за каждого лишнего врага, максимум +20%."},
+ {t:"Окружение", d:"Враги защитника, стоящие вплотную к нему (кроме самого атакующего), облегчают попадание по нему: +10% к шансу за каждого такого врага, максимум +20%."},
  {t:"Статусы", d:"Яд — урон в начале хода носителя, игнорирует броню (3 хода). Оглушение — пропуск следующего хода. Ослабление — −20% к точности на 1 ход. Уклонение — −30% по носителю до его следующего хода. Под прикрытием (стража) — −20% по союзнику до его следующего хода."},
  {t:"Способности делятся на типы", d:"Атаки (сильная, таранная, отравление, оглушение) требуют цели в досягаемости. Поддержка (лечение, очищение, стража) применяется тапом по союзнику в радиусе. Площадные атаки бьют всех врагов вокруг выбранной цели. Ауры пассивны: союзники рядом точнее, враги рядом хуже попадают (радиус 2 по Чебышёву)."},
  {t:"Командный бой", d:"Побеждает команда, у которой последним остался хотя бы один боец. Каждый боец управляется отдельно — вручную или ИИ, переключение доступно в любой момент его хода кнопкой «Отдать ИИ»."},
@@ -947,7 +947,7 @@ const MECHANICS = [
  {t:"Реакции (атаки возможности)", d:"Если боец уходит вплотную от врага при перемещении (или проходит мимо него), враг получает бесплатную ответную атаку — реакцию. Каждый враг может реагировать раз в раунд. Миганием реакции не вызываются, а вот отступление — ещё как."},
  {t:"Зоны поля", d:"Способности зон меняют клетки на несколько ходов: огонь наносит урон в начале хода стоящего на нём, грязь делает клетку дорогой (3 MP), благословенная земля лечит в начале хода. Зоны действуют на всех — и на своих, и на чужих."},
  {t:"Режимы победы", d:"Помимо полного уничтожения можно выбрать: «Убей капитана» — побеждает тот, кто первым выбьет капитана соперника (первый боец команды, отмечен золотой рамкой); «Удерживай центр» — в конце каждого раунда сторона с большинством бойцов в центре получает очко, первое до 3 побеждает; «По очкам за 6 раундов» — побеждает команда с большим числом живых бойцов, затем с большим суммарным HP."},
- {t:"Перезарядка (CD)", d:"После использования способность уходит на перезарядку: мощные — на 2-3 своих хода, простые — на 1-2. Пока идёт перезарядка, способность недоступна, даже если ресурса хватает. Ауры перезарядки не имеют. Оставшиеся ходы видны на кнопке способности (⏳N). Одноразовые способности (помечены «1 раз») после применения недоступны до конца боя. Число действий за ход зависит от уровня бойца: 1-й уровень — 1 действие, 2-й — 2, 3-й — 3."},
+ {t:"Перезарядка (CD)", d:"После использования способность уходит на перезарядку: счётчик уменьшается в начале каждого вашего хода, и пока он не дошёл до нуля, способность недоступна, даже если ресурса хватает. Ауры перезарядки не имеют. Оставшиеся ходы видны на кнопке способности (⏳N). Одноразовые способности (помечены «1 раз») после применения недоступны до конца боя. Число действий за ход зависит от уровня бойца: 1-й уровень — 1 действие, 2-й — 2, 3-й — 3."},
  {t:"Характеристики (НРИ)", d:"Шесть характеристик от 3 до 20: Сила, Ловкость, Телосложение, Интеллект, Мудрость, Харизма. Модификатор = (значение−10)/2 вниз. Сила даёт мили-урон и точность, Ловкость — дальний бой, уклонение, инициативу и криты, Телосложение — здоровье и пул ресурса, Интеллект — пул ресурса и силу атак/зон, Мудрость — силу лечения и стражи, Харизма — ауры и криты. Уровень персонажа (1/2/3) масштабирует итоговые значения и число действий."},
  {t:"Вампиризм", d:"Способность «Вампиризм»: при попадании атакующий лечит себя на указанный процент фактически нанесённого урона (после брони цели)."},
  {t:"Карты боя", d:"Перед боем можно выбрать карту: случайную (симметричная местность, каждый раз новая), арену с колоннами и укрытиями, густые руины или открытое поле с редкими препятствиями."},
@@ -1620,6 +1620,9 @@ function abilityDesc(a){
   if (a.kind === "heal") return `лечение ${a.value ?? 15} HP`;
   if (a.kind === "venom") return `яд ${a.value ?? 3} ур./ход, 3 хода`;
   if (a.kind === "leech") return `лечит на ${a.value ?? 50}% нанесённого урона`;
+  if (a.kind === "power_attack") return `точность ${(a.accMod ?? -25) > 0 ? "+" : ""}${a.accMod ?? -25}%, урон ×${a.mult ?? 1.5}`;
+  if (a.kind === "charge") return `точность ${(a.accMod ?? -10) > 0 ? "+" : ""}${a.accMod ?? -10}%, урон ×${a.mult ?? 1.4}, ослабление цели`;
+  if (a.kind === "stun") return `точность ${(a.accMod ?? -10) > 0 ? "+" : ""}${a.accMod ?? -10}%, оглушает при попадании`;
   if (a.kind === "aoe") return `радиус ${a.radius ?? 1}, урон ×${a.mult ?? 1}`;
   if (a.kind === "guard") return `-${a.value ?? 20}% по союзнику`;
   if (a.kind === "aura") return a.affects === "enemy"
@@ -1648,15 +1651,15 @@ function abilityDesc(a){
 function abilityDetailText(a){
   const kb = a.knockback ? " Отбрасывает цель на 1 клетку." : "";
   switch (a.kind){
-    case "power_attack": return `Атака: ${-25}% к попаданию, урон ×1.5.${kb}`;
-    case "charge": return `Атака вплотную: −10% к попаданию, урон ×1.4; при попадании цель ослаблена (−20% к точности) на 1 ход.${kb}`;
+    case "power_attack": return `Атака: ${(a.accMod ?? -25) > 0 ? "+" : ""}${a.accMod ?? -25}% к попаданию, урон ×${a.mult ?? 1.5}.${kb}`;
+    case "charge": return `Атака вплотную: ${(a.accMod ?? -10) > 0 ? "+" : ""}${a.accMod ?? -10}% к попаданию, урон ×${a.mult ?? 1.4}; при попадании цель ослаблена (−20% к точности) на 1 ход.${kb}`;
     case "venom": return `Атака: при попадании яд на 3 хода — ${a.value ?? 3} урона в начале хода цели, игнорирует броню.${kb}`;
     case "leech": return `Атака: при попадании лечит атакующего на ${a.value ?? 50}% фактически нанесённого урона.${kb}`;
-    case "stun": return `Атака: −10% к попаданию; при попадании цель пропускает следующий ход.`;
+    case "stun": return `Атака: ${(a.accMod ?? -10) > 0 ? "+" : ""}${a.accMod ?? -10}% к попаданию; при попадании цель пропускает следующий ход.`;
     case "aoe": return `Площадная: все враги в радиусе ${a.radius ?? 1} (по Чебышёву) от выбранной цели получают урон ×${a.mult ?? 1} — бросок попадания отдельно по каждому.`;
     case "heal": return `Поддержка: лечит союзника (или себя) в радиусе ${HEAL_RANGE} на ${a.value ?? 15} HP.`;
     case "cleanse": return `Поддержка: снимает яд, ослабление и оглушение с союзника в радиусе ${HEAL_RANGE}.`;
-    case "guard": return `Поддержка: союзник в радиусе ${GUARD_RANGE} получает статус «под прикрытием»: −${a.value ?? 20}% к шансу по нему до вашего следующего хода.`;
+    case "guard": return `Поддержка: союзник в радиусе ${GUARD_RANGE} получает статус «под прикрытием»: −${a.value ?? 20}% к шансу по нему до начала следующего хода этого союзника.`;
     case "evade": return `Действие: до вашего следующего хода по вам −30% к шансу попадания.`;
     case "dash": return `Действие: +очков движения, равных полному запасу бойца, в этом ходу.`;
     case "aura": return a.affects === "enemy"
@@ -2041,7 +2044,7 @@ function endManual(v){
   if (S.manualResolve){ const r = S.manualResolve; S.manualResolve = null; r(v); }
 }
 function maybeAutoEnd(){
-  if (S.current && S.current.control === "player" && !hasActions() && S.mp <= 0){
+  if (S.current && S.current.control === "player" && (S.current.hp <= 0 || (!hasActions() && S.mp <= 0))){
     setTimeout(() => endManual(), 350);
   }
 }
@@ -2132,7 +2135,7 @@ function renderBoard(){
           (u.statuses.guarded ? " guarded" : "") +
           (u.statuses.evade ? " evading" : "") +
           (u.isCaptain ? " captain" : "");
-        inner = `<span class="${clsTok}">${u.symbol}${badgeDots(u)}</span>` + (zfx ? `<span class="fxico">${FX_ICONS[zfx.kind]}</span>` : "");
+        inner = `<span class="${clsTok}">${escapeHtml(u.symbol)}${badgeDots(u)}</span>` + (zfx ? `<span class="fxico">${FX_ICONS[zfx.kind]}</span>` : "");
       } else {
         inner = zfx ? FX_ICONS[zfx.kind] : (t === T_EMPTY ? "" : t);
       }
@@ -2152,7 +2155,7 @@ function ensureChips(){
     for (const u of S.units.filter(v => v.side === side)){
       const d = document.createElement("div");
       d.className = "chip";
-      d.innerHTML = `<span class="sym ${side === "A" ? "a" : "b"}">${u.symbol}</span><span class="nm">${escapeHtml(u.name)}</span>
+      d.innerHTML = `<span class="sym ${side === "A" ? "a" : "b"}">${escapeHtml(u.symbol)}</span><span class="nm">${escapeHtml(u.name)}</span>
         <div class="bar"><i class="ghost"></i><i class="fill"></i></div>
         <div class="meta"></div><div class="st"></div>`;
       col.appendChild(d);
@@ -2191,7 +2194,7 @@ function bestTarget(unit){
   return list[0] || null;
 }
 function renderControls(){
-  const manual = S.current && S.current.control === "player" && !S.busy && !S.over;
+  const manual = S.current && S.current.control === "player" && !S.busy && !S.over && S.current.hp > 0;
   const btnAttack = $("btnAttack"), btnMove = $("btnMove"),
         btnAI = $("btnAI"), btnEnd = $("btnEnd");
   const abBox = $("abilityBtns");
@@ -2203,6 +2206,7 @@ function renderControls(){
     btnMove.classList.remove("active", "tgtactive");
     if (hintEl){
       if (S.over) hintEl.textContent = "";
+      else if (S.current && S.current.hp <= 0) hintEl.textContent = `💀 ${S.current.name} погиб — ход закончится автоматически.`;
       else if (S.current && S.current.control === "ai") hintEl.textContent = `🤖 Ходит ${S.current.name} (ИИ) — следите за полем и журналом.`;
       else if (S.current) hintEl.textContent = `⏳ ${S.current.name} перемещается…`;
       else hintEl.textContent = "";
@@ -2805,46 +2809,7 @@ function readAbilityParams(kind){
   if (onceEl && onceEl.checked) ab.once = true;
   return ab;
 }
-function fillBuilderFromPreset(prefix){
-  const idx = parseInt(document.getElementById(`b${prefix}-base`).value, 10);
-  const p = allPresets()[idx];
-  if (!p) return;
-  const set = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
-  set(`b${prefix}-name`, p.name);
-  set(`b${prefix}-symbol`, p.symbol);
-  set(`b${prefix}-hp`, p.maxHp); set(`b${prefix}-acc`, p.accuracy);
-  set(`b${prefix}-dmin`, p.dmgMin); set(`b${prefix}-dmax`, p.dmgMax);
-  set(`b${prefix}-armor`, p.armor); set(`b${prefix}-dodge`, p.dodge); set(`b${prefix}-crit`, p.crit);
-  set(`b${prefix}-move`, p.move); set(`b${prefix}-init`, p.init); set(`b${prefix}-range`, p.range);
-  set(`b${prefix}-minrange`, p.minRange);
-  set(`b${prefix}-resource`, resourceNameFor(p));
-  document.querySelectorAll(`#b${prefix}-abilities .abchk`).forEach(c => { c.checked = false; c.dispatchEvent(new Event("change")); });
-  const all = (p.abilities || []).concat(p.tier2Abilities || [], p.tier3Abilities || []);
-  for (const ab of all.slice(0, 4)){
-    const chk = document.querySelector(`#b${prefix}-abilities .abchk[value="${ab.kind}"]`);
-    if (!chk || chk.checked) continue;
-    chk.checked = true;
-    chk.dispatchEvent(new Event("change"));
-    const box = document.querySelector(`#b${prefix}-abilities .abparams[data-kind="${ab.kind}"]`);
-    if (!box) continue;
-    const setF = (f, v) => { const el = box.querySelector(`[data-f="${f}"]`); if (el && v !== undefined) el.value = v; };
-    if (ab.cost !== undefined) setF("cost", ab.cost);
-    if (ab.cd !== undefined) setF("cd", ab.cd);
-    if (ab.value !== undefined) setF("value", ab.value);
-    if (ab.accMod !== undefined) setF("accMod", ab.accMod);
-    if (ab.mult !== undefined) setF("mult", ab.mult);
-    if (ab.knockback !== undefined) setF("knockback", ab.knockback);
-    if (ab.radius !== undefined) setF("radius", ab.radius);
-    if (ab.range !== undefined) setF("range", ab.range);
-    if (ab.rounds !== undefined) setF("rounds", ab.rounds);
-    if (ab.zoneKind) setF("zoneKind", ab.zoneKind);
-    if (ab.affects) setF("affects", ab.affects);
-    if (ab.rider){ setF("riderStatus", ab.rider.status); setF("riderLabel", ab.rider.label || ""); setF("riderRounds", ab.rider.rounds); setF("riderPower", ab.rider.power); setF("riderAcc", ab.rider.accMod); setF("riderDodge", ab.rider.dodgeMod); }
-    if (ab.status){ setF("statusName", ab.status.status); setF("statusLabel", ab.status.label || ""); setF("rounds", ab.status.rounds); setF("accMod", ab.status.accMod); setF("dodgeMod", ab.status.dodgeMod); }
-    const onceEl = box.querySelector(`[data-f="once"]`);
-    if (onceEl) onceEl.checked = !!ab.once;
-  }
-}
+
 /* ================= Конструктор (отдельная вкладка) ================= */
 let editingCustomIdx = -1;
 function saveCustomPresetsList(arr){
@@ -3129,47 +3094,7 @@ function initConstructor(){
   renderConstructorPreview();
 }
 
-function builderHTML(prefix){
-  const baseOpts = allPresets().map((p, i) => `<option value="${i}">${escapeHtml(p.name)}</option>`).join("");
-  const abChecks = AB_KINDS.map(k =>
-    `<div class="abitem"><label><input type="checkbox" class="abchk" value="${k}">
-       <span><b>${ABILITIES[k].name}</b><small>${ABILITIES[k].desc}</small></span></label>
-     ${abilityParamsHTML(k)}</div>`).join("");
-  return `<details class="builder" id="builder-${prefix}">
-    <summary>✏️ Конструктор бойца</summary>
-    <label>Взять за основу</label>
-    <div class="row2"><select id="b${prefix}-base">${baseOpts}</select><button type="button" class="btn mini" id="b${prefix}-loadbase" style="min-height:44px">Загрузить</button></div>
-    <label>Имя</label><input type="text" id="b${prefix}-name" value="Воин" maxlength="24">
-    <div class="row2">
-      <div><label>Символ (1 буква)</label><input type="text" id="b${prefix}-symbol" value="В" maxlength="2"></div>
-      <div><label>Здоровье</label><input type="number" id="b${prefix}-hp" value="50" min="10" max="200"></div>
-    </div>
-    <div class="row3">
-      <div><label>Точность %</label><input type="number" id="b${prefix}-acc" value="65" min="30" max="95"></div>
-      <div><label>Урон мин</label><input type="number" id="b${prefix}-dmin" value="5" min="1" max="50"></div>
-      <div><label>Урон макс</label><input type="number" id="b${prefix}-dmax" value="10" min="1" max="60"></div>
-    </div>
-    <div class="row3">
-      <div><label>Броня</label><input type="number" id="b${prefix}-armor" value="0" min="0" max="10"></div>
-      <div><label>Уклонение %</label><input type="number" id="b${prefix}-dodge" value="5" min="0" max="50"></div>
-      <div><label>Крит %</label><input type="number" id="b${prefix}-crit" value="10" min="0" max="60"></div>
-    </div>
-    <div class="row3">
-      <div><label>Ход (MP)</label><input type="number" id="b${prefix}-move" value="4" min="1" max="10"></div>
-      <div><label>Инициатива</label><input type="number" id="b${prefix}-init" value="5" min="1" max="10"></div>
-      <div><label>Дальность (1=мили)</label><input type="number" id="b${prefix}-range" value="1" min="1" max="12"></div>
-    </div>
-    <label>Мин. дистанция без штрафа (для дальних)</label>
-    <input type="number" id="b${prefix}-minrange" value="0" min="0" max="4">
-    <label>Ресурс</label>
-    <select id="b${prefix}-resource">
-      <option>Мана</option><option>Энергия</option><option>Стойкость</option><option>Выносливость</option><option>Токсин</option><option>Дух</option><option>Фокус</option>
-    </select>
-    <label>Способности (до 4; параметры — под каждой)</label>
-    <div class="ablist" id="b${prefix}-abilities">${abChecks}</div>
-    <label class="checkrow"><input type="checkbox" id="b${prefix}-save" checked> Сохранить как пресет</label>
-  </details>`;
-}
+
 const sideSlots = {A:[], B:[]};
 let slotSeq = 0;
 function presetBySelValue(sel){
@@ -3626,7 +3551,7 @@ function openFighterDetail(idx){
     ["Уклонение", ds.dodge + "%"], ["Крит", `${ds.crit}% ×${p.critMult}`],
     ["Ход (MP)", p.move], ["Инициатива", ds.init],
     ["Дальность", rangeTxt],
-    ["Ресурс", resourceIconFor(resourceNameFor(p)) + " " + resourceNameFor(p) + ", пул 100/140/230 по уровням"],
+    ["Ресурс", resourceIconFor(resourceNameFor(p)) + " " + resourceNameFor(p) + ", пул зависит от INT/CON и уровня"],
     fmtScore("Сила", p.scores && p.scores.STR), fmtScore("Ловкость", p.scores && p.scores.DEX),
     fmtScore("Телосложение", p.scores && p.scores.CON), fmtScore("Интеллект", p.scores && p.scores.INT),
     fmtScore("Мудрость", p.scores && p.scores.WIS), fmtScore("Харизма", p.scores && p.scores.CHA),
@@ -3661,7 +3586,7 @@ $("board").addEventListener("click", async e => {
   const c = e.target.closest("[data-x]");
   if (!c || S.busy || S.over) return;
   const u = S.current;
-  if (!u || u.control !== "player") return;
+  if (!u || u.control !== "player" || u.hp <= 0) return;
   const x = +c.dataset.x, y = +c.dataset.y;
   const target = unitAt(x, y);
   if (S.targetMode === "aoe"){
@@ -3903,6 +3828,7 @@ const AI_SYSTEM_PROMPT = `Ты — генератор персонажей дл�
 - "evade": уклонение до следующего хода.
 - "venom": {"value":2..4} атака с ядом на 3 хода.
 - "stun": атака с оглушением цели на ход.
+- "leech": {"value":30..60 (процент нанесённого урона, который лечит самого атакующего), "accMod":-30..0, "mult":0.7..1.2} атака-вампиризм.
 - "aura": {"affects":"ally" или "enemy", "value":5..15} пассив: союзники рядом точнее / враги рядом хуже попадают (радиус 2).
 Баланс: суммарная мощь — как у обычных бойцов (здоровье 30-80, средний урон 8-14). Ресурс: resourceName — имя пула в стиле персонажа (Мана, Энергия, Стойкость, Токсин, Дух, Фокус); способности тратят ресурс (лечение ~30, AoE ~40, выпады ~20, обычная атака бесплатна), ресурс восстанавливается в начале своего хода (+30/45/70 по уровням 1/2/3) Способности имеют cd — перезарядку в своих ходах (мощные 2-3, простые 1-2): указывай поле "cd" в объекте способности. Сильнейшие приёмы помечай once:true (одноразовые за бой). Сильные эффекты компенсируй слабостями (низкое HP, маленький урон, отрицательный accMod, маленький радиус). Не делай одновременно hpBase>30, высокое Телосложение и большой урон. Имена, названия способностей и лор — по-русски, в стиле запроса. Верни только JSON.`;
 
@@ -3997,6 +3923,7 @@ function sanitizeCharacter(raw){
     if (kind === "heal") ab.value = numI(a.value, 15, 1, 40);
     if (kind === "venom") ab.value = numI(a.value, 3, 1, 6);
     if (kind === "guard") ab.value = numI(a.value, 20, 5, 40);
+    if (kind === "leech"){ ab.value = numI(a.value, 50, 0, 60); ab.accMod = numI(a.accMod, -5, -30, 10); ab.mult = numF(a.mult, 1, 0.5, 2); }
     if (kind === "aura"){
       ab.affects = a.affects === "enemy" ? "enemy" : "ally";
       ab.value = numI(a.value, ab.affects === "enemy" ? 10 : 8, 2, 25);
@@ -4006,6 +3933,8 @@ function sanitizeCharacter(raw){
     }
     abilities.push(ab);
   }
+  const rangeVal = numI(raw.range, 1, 1, 12);
+  const minRangeVal = rangeVal > 1 ? Math.min(numI(raw.minRange, 0, 0, 4), rangeVal - 1) : 0;
   return {
     group:"Свои", name, symbol,
     resourceName: String(raw.resourceName || "Ресурс").slice(0, 14),
@@ -4020,8 +3949,8 @@ function sanitizeCharacter(raw){
     critMult: numF(raw.critMult, 1.5, 1.2, 2.5),
     move: numI(raw.move, 4, 2, 8),
     init: numI(raw.init ?? raw.initiative, 5, 0, 10),
-    range: numI(raw.range, 1, 1, 12),
-    minRange: numI(raw.minRange, 0, 0, 4),
+    range: rangeVal,
+    minRange: minRangeVal,
     abilities,
   };
 }
@@ -4035,28 +3964,41 @@ function parseCharacterJSON(content){
 }
 async function aiGenerateCharacter(promptText, settings){
   const base = settings.baseUrl.replace(/\/+$/, "");
-  const res = await fetch(base + "/chat/completions", {
-    method: "POST",
-    headers: {"Content-Type":"application/json", "Authorization":"Bearer " + settings.key},
-    body: JSON.stringify({
-      model: settings.model,
-      temperature: 0.8,
-      messages: [
-        {role:"system", content: AI_SYSTEM_PROMPT},
-        {role:"user", content: promptText},
-      ],
-    }),
-  });
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 30000);
+  let res;
+  try {
+    res = await fetch(base + "/chat/completions", {
+      method: "POST",
+      signal: ctrl.signal,
+      headers: {"Content-Type":"application/json", "Authorization":"Bearer " + settings.key},
+      body: JSON.stringify({
+        model: settings.model,
+        temperature: 0.8,
+        messages: [
+          {role:"system", content: AI_SYSTEM_PROMPT},
+          {role:"user", content: promptText},
+        ],
+      }),
+    });
+  } catch(e) {
+    if (e && e.name === "AbortError") throw new Error("Превышено время ожидания ответа модели (30 сек). Попробуйте ещё раз или уменьшите описание.");
+    throw e;
+  } finally {
+    clearTimeout(timer);
+  }
   if (!res.ok){
     let detail = "";
     try { detail = (await res.text()).slice(0, 300); } catch(e) {}
     throw new Error("HTTP " + res.status + (detail ? ": " + detail : ""));
   }
   const data = await res.json();
-  const content = data && data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content;
+  let content = data && data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content;
+  if (Array.isArray(content)) content = content.map(part => typeof part === "string" ? part : (part && (part.text || part.content || "")) || "").join("");
   if (!content) throw new Error("Пустой ответ модели.");
   return parseCharacterJSON(content);
 }
+
 function refreshPresetSelects(){
   const opts = presetOptionsHTML();
   document.querySelectorAll('select[id^="preset-"]').forEach(sel => {
@@ -4064,6 +4006,7 @@ function refreshPresetSelects(){
     sel.innerHTML = opts;
     sel.value = v;
   });
+  document.querySelectorAll('select[id^="preset-"]').forEach(sel => refreshSlotPreview(sel.id.slice("preset-".length)));
   const cb = document.getElementById("c-base");
   if (cb){
     const v = cb.value;
